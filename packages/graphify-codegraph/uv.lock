@@ -1,6 +1,6 @@
 version = 1
-revision = 5
-requires-python = ">=3.11"
+revision = 3
+requires-python = ">=3.11.5"
 resolution-markers = [
     "python_full_version >= '3.14'",
     "python_full_version >= '3.12' and python_full_version < '3.14'",
@@ -225,7 +225,7 @@ wheels = [
 
 [[package]]
 name = "graphifyy"
-version = "0.9.97"
+version = "0.9.124"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -261,9 +261,9 @@ dependencies = [
     { name = "tree-sitter-verilog" },
     { name = "tree-sitter-zig" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/00/45/7ebc7fd53e8bf85718e294a38eec36a0f7c49b7eb1db2dce1484c51a6778/graphifyy-0.9.97.tar.gz", hash = "sha256:562a9007caa96419f33dbca007647374b6986bde486021b7475e2566d9c5904f", size = 3029095, upload-time = "2026-10-27T18:16:16.196Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/00/8f5195918c6cf8845c3f7c098e4587c3072ef9ed74aeaa61096829e6aa2c/graphifyy-0.9.124.tar.gz", hash = "sha256:61f880a73fe3ab747cceb46f7680c37b55b92ee04e1ddb14acba9e14cdbff3d6", size = 3816724, upload-time = "2026-11-30T16:56:51.778Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/91/a4/e6376b7979d6f5e3f6e190fc5b3342425982f19b6ca9ca1feb8fdea8ab82/graphifyy-0.9.97-py3-none-any.whl", hash = "sha256:eb24dd7f93293753c001ca36e7304e0b52e86fe4124c2f531dcdb3d64865e01a", size = 1776583, upload-time = "2026-10-27T18:16:13.602Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/09/d0366ff6bed8abdb51e99c80eb5f669e7561c1fa7f74b5868d596fc61447/graphifyy-0.9.124-py3-none-any.whl", hash = "sha256:c810ea2a8a3cc9b6680b959d6ad783aa3bc764af3b262df3d82c0387b977cd2f", size = 2137982, upload-time = "2026-11-30T16:56:49.605Z" },
 ]
 
 [package.optional-dependencies]
@@ -1173,7 +1173,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "graphifyy", extras = ["mcp"], specifier = "==0.9.97" }]
+requires-dist = [{ name = "graphifyy", extras = ["mcp"], specifier = "==0.9.124" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.1.1" }]
