@@ -83,11 +83,11 @@ jobs:
 
       - name: Build upstream needs artefact
         working-directory: upstream
-        run: bazel build //:needs_json
+        run: bazel build //:needs_json_file
 
       - name: Refresh process graph
         run: |
-          needs_path="upstream/bazel-bin/needs_json/_build/needs/needs.json"
+          needs_path="upstream/bazel-bin/needs.json"
           if [ ! -f "$needs_path" ]; then
             echo "upstream needs artefact not found: $needs_path" >&2
             exit 1
