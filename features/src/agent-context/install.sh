@@ -13,7 +13,7 @@
 # *******************************************************************************
 set -euo pipefail
 
-SOURCE=git+https://github.com/eclipse-score/mcp-servers@8dd8093f36581024f2332c5920a5961aa8448bc4#subdirectory=packages/graphify-codegraph # v0.2.8
+SOURCE=git+https://github.com/eclipse-score/mcp-servers@e054498a6dba631cc80d3fbe3f24a61d931ce4ff#subdirectory=packages/graphify-codegraph # v0.2.17
 APM_VERSION=0.35.0
 SHARE=/usr/local/share/agent-context
 
