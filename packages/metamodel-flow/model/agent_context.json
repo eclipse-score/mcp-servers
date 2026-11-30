@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "metamodel_digest": "sha256:82858f9427864cb11fb6ac37d468470149ebf1a1c62bf2be62a9ae529adb4b4d",
+  "metamodel_digest": "sha256:6e8fe65723b88902bb04569bfc5c266886629edad45758911f695347d66420e1",
   "base_options": {
     "mandatory": [
       {
@@ -9,6 +9,10 @@
       }
     ],
     "optional": [
+      {
+        "name": "bazel_module",
+        "pattern": "^[a-zA-Z0-9_.+~-]+$"
+      },
       {
         "name": "bazel_target",
         "pattern": "^.*$"
@@ -248,6 +252,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -336,6 +346,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -396,6 +412,12 @@
       ],
       "parts": 2,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -506,6 +528,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -588,6 +616,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -681,6 +715,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -810,6 +850,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -865,7 +911,7 @@
         },
         {
           "name": "status",
-          "pattern": "^(valid|invalid)$",
+          "pattern": "^(draft|valid|invalid)$",
           "required": true,
           "inherited": false
         },
@@ -918,6 +964,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -980,7 +1032,7 @@
         },
         {
           "name": "status",
-          "pattern": "^(valid|invalid)$",
+          "pattern": "^(draft|valid|invalid)$",
           "required": true,
           "inherited": false
         },
@@ -1034,6 +1086,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -1130,6 +1188,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -1193,6 +1257,12 @@
       "tags": [],
       "parts": null,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -1277,6 +1347,12 @@
       "parts": 2,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -1328,6 +1404,12 @@
       "tags": [],
       "parts": 2,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -1391,6 +1473,12 @@
           "pattern": "^.*$",
           "required": false,
           "inherited": false
+        },
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
         },
         {
           "name": "bazel_target",
@@ -1496,6 +1584,12 @@
           "inherited": false
         },
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -1593,6 +1687,12 @@
       "parts": 2,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -1679,6 +1779,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -1762,6 +1868,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -1856,6 +1968,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -1985,6 +2103,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -2040,7 +2164,7 @@
         },
         {
           "name": "status",
-          "pattern": "^(valid|invalid)$",
+          "pattern": "^(draft|valid|invalid)$",
           "required": true,
           "inherited": false
         },
@@ -2093,6 +2217,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -2155,7 +2285,7 @@
         },
         {
           "name": "status",
-          "pattern": "^(valid|invalid)$",
+          "pattern": "^(draft|valid|invalid)$",
           "required": true,
           "inherited": false
         },
@@ -2209,6 +2339,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -2305,6 +2441,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -2369,6 +2511,12 @@
       "parts": 2,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -2430,6 +2578,12 @@
       "parts": 2,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -2490,6 +2644,12 @@
       "tags": [],
       "parts": 2,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -2553,6 +2713,12 @@
       ],
       "parts": 2,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -2623,6 +2789,12 @@
       "parts": 2,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -2686,6 +2858,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -2770,6 +2948,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -2844,6 +3028,12 @@
       ],
       "parts": 2,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -2930,6 +3120,12 @@
           "pattern": "^.*$",
           "required": false,
           "inherited": false
+        },
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
         },
         {
           "name": "bazel_target",
@@ -3055,6 +3251,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -3111,6 +3313,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -3175,6 +3383,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -3230,7 +3444,7 @@
         },
         {
           "name": "status",
-          "pattern": "^(valid|invalid)$",
+          "pattern": "^(draft|valid|invalid)$",
           "required": true,
           "inherited": false
         },
@@ -3266,7 +3480,7 @@
         {
           "name": "violates",
           "targets": [
-            "feat_arc_sta"
+            "feat"
           ],
           "any_target": false,
           "required": true
@@ -3283,6 +3497,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -3379,6 +3599,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -3442,6 +3668,12 @@
       "tags": [],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -3527,6 +3759,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -3607,6 +3845,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -3695,6 +3939,12 @@
           "inherited": false
         },
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -3759,6 +4009,12 @@
       "parts": 2,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -3813,6 +4069,12 @@
       "tags": [],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -3873,6 +4135,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -3927,6 +4195,12 @@
       ],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -4028,6 +4302,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -4086,6 +4366,12 @@
       "tags": [],
       "parts": null,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -4190,6 +4476,12 @@
       ],
       "parts": 2,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -4303,6 +4595,12 @@
       "parts": 3,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -4357,6 +4655,12 @@
       "tags": [],
       "parts": 3,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -4416,6 +4720,12 @@
       "tags": [],
       "parts": 2,
       "options": [
+        {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
         {
           "name": "bazel_target",
           "pattern": "^.*$",
@@ -4531,6 +4841,12 @@
       "parts": 2,
       "options": [
         {
+          "name": "bazel_module",
+          "pattern": "^[a-zA-Z0-9_.+~-]+$",
+          "required": false,
+          "inherited": true
+        },
+        {
           "name": "bazel_target",
           "pattern": "^.*$",
           "required": false,
@@ -4632,23 +4948,6 @@
         "fulfils": "safety == QM"
       },
       "explanation": "A QM architecture element cannot fulfil safety requirements."
-    },
-    {
-      "name": "tool_req__docs_arch_link_safety_to_req",
-      "applies_to": [
-        "feat_arc_sta",
-        "feat_arc_dyn",
-        "logic_arc_int",
-        "comp_arc_sta",
-        "comp_arc_dyn",
-        "real_arc_int"
-      ],
-      "condition_raw": "safety != QM",
-      "check_type": "check_one",
-      "check_raw": {
-        "fulfils": "safety != QM"
-      },
-      "explanation": "A safety relevant architecture element must be linked to at least one safety requirement via fulfils."
     },
     {
       "name": "tool_req__docs_arch_link_security",
