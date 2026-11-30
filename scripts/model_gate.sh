@@ -37,6 +37,7 @@ git ls-files -co --exclude-standard | tar -cf - -T - | tar -xf - -C "${scratch}/
         --target vscode --trust-transitive-mcp
     test -f .vscode/mcp.json
 )
+uv run python scripts/check_installed_graph.py "${scratch}/consumer"
 
 if [ -n "${GITHUB_BASE_REF:-}" ]; then
   # Overlay data is validated in every context, but the delta budget only makes
