@@ -98,7 +98,7 @@ def setup_graphify(arguments: dict[str, Any]) -> dict[str, Any]:
                 "tool",
                 "install",
                 "--with-executables-from",
-                "graphifyy==0.9.97",
+                "graphifyy==0.9.124",
                 source,
             ],
             check=True,
