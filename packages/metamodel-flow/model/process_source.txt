@@ -2,5 +2,5 @@
 # Copyright (c) 2026 Contributors to the Eclipse Foundation
 
 source_repo_url=https://github.com/eclipse-score/process_description.git
-source_commit=9e13d992b69bbcf6c1acf7236abd6bbb3d58c640
-generator_command=python packages/metamodel-flow/src/refresh_process_graph.py --needs <needs.json from 'bazel build //:needs_json' in process_description> --source-commit 9e13d992b69bbcf6c1acf7236abd6bbb3d58c640
+source_commit=7d05f03d9a613b7adee1cf4f71f7d0932a242e54
+generator_command=python packages/metamodel-flow/src/refresh_process_graph.py --needs <needs.json from 'bazel build //:needs_json' in process_description> --source-commit 7d05f03d9a613b7adee1cf4f71f7d0932a242e54

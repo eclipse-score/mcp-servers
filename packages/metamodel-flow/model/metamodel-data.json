@@ -1,10 +1,10 @@
 {
   "$schema": "https://eclipse-score.github.io/schemas/metamodel-schema.json",
   "schema_version": 1,
-  "metamodel_digest": "sha256:6e8fe65723b88902bb04569bfc5c266886629edad45758911f695347d66420e1",
+  "metamodel_digest": "sha256:87d16c078892bc3bd3525422f3c082dda77791456d8622e01878a7faafd1a756",
   "source": {
     "repo_url": "https://github.com/eclipse-score/docs-as-code.git",
-    "commit": "1e00f6ca86083c2191b570118365593e0108899c"
+    "commit": "019303dcc253cc2d47db0b5fa485e7cfba3caff0"
   },
   "base_options": {
     "mandatory": [
@@ -2942,7 +2942,7 @@
         {
           "name": "maturity",
           "pattern": "^(preview|experimental|release)$",
-          "required": false,
+          "required": true,
           "inherited": false
         },
         {
