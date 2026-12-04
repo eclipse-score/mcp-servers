@@ -3,5 +3,5 @@
 
 source_repo_url=https://github.com/eclipse-score/docs-as-code.git
 source_path=src/extensions/score_metamodel/metamodel.yaml
-source_commit=1e00f6ca86083c2191b570118365593e0108899c
-generator_command=uv run python packages/metamodel-flow/src/refresh_model.py --ref 1e00f6ca86083c2191b570118365593e0108899c
+source_commit=019303dcc253cc2d47db0b5fa485e7cfba3caff0
+generator_command=uv run python packages/metamodel-flow/src/refresh_model.py --ref 019303dcc253cc2d47db0b5fa485e7cfba3caff0

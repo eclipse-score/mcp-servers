@@ -2,9 +2,9 @@
   "schema_version": 1,
   "source": {
     "repo": "eclipse-score/process_description",
-    "commit": "9e13d992b69bbcf6c1acf7236abd6bbb3d58c640",
-    "digest": "sha256:4e7f44afc617516f4c037d4018a1927d4154d2dfdaa88cc642f6edb2d4d45b0e",
-    "generated_at": "2026-11-30T16:36:47Z"
+    "commit": "7d05f03d9a613b7adee1cf4f71f7d0932a242e54",
+    "digest": "sha256:d53bd0a2fcaca1373ebcbd3dd1b4c9f748a7e5d2c4a11f35a6ae63e7fa0a0395",
+    "generated_at": "2026-12-04T04:08:12Z"
   },
   "nodes": [
     {
@@ -607,7 +607,7 @@
       "title": "Check of Architecture consistency interfaces in modules",
       "attributes": {
         "status": "valid",
-        "tags": "prio_2_automation,model,check,architecture_design"
+        "tags": "done_automation,model,check,architecture_design"
       }
     },
     {
@@ -679,7 +679,7 @@
       "title": "Check of Architecture linkage metamodel",
       "attributes": {
         "status": "valid",
-        "tags": "prio_1_automation,attribute,check,architecture_design"
+        "tags": "done_automation,attribute,check,architecture_design"
       }
     },
     {
@@ -688,7 +688,7 @@
       "title": "Check of Architecture linkage safety",
       "attributes": {
         "status": "valid",
-        "tags": "prio_1_automation,attribute,check,architecture_design"
+        "tags": "done_automation,attribute,check,architecture_design"
       }
     },
     {
@@ -5462,7 +5462,7 @@
       "title": "management_5425",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5471,7 +5471,7 @@
       "title": "management_5426",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -5480,7 +5480,7 @@
       "title": "management_5427",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5507,7 +5507,7 @@
       "title": "management_5433",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5516,7 +5516,7 @@
       "title": "management_5434",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5543,7 +5543,7 @@
       "title": "management_5451",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -5561,7 +5561,7 @@
       "title": "management_64101",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "recommendation"
       }
     },
     {
@@ -5570,7 +5570,7 @@
       "title": "management_64102",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -5579,7 +5579,7 @@
       "title": "management_64103",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -5588,7 +5588,7 @@
       "title": "management_64104",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -5597,7 +5597,7 @@
       "title": "management_64105",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -5768,7 +5768,7 @@
       "title": "management_64132",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5795,7 +5795,7 @@
       "title": "management_64135",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5813,7 +5813,7 @@
       "title": "management_6422",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5831,7 +5831,7 @@
       "title": "management_6424",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5912,7 +5912,7 @@
       "title": "management_6455",
       "attributes": {
         "status": "valid",
-        "tags": "n/a"
+        "tags": "ok"
       }
     },
     {
@@ -5975,7 +5975,7 @@
       "title": "management_6464",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6056,7 +6056,7 @@
       "title": "management_6482",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6065,7 +6065,7 @@
       "title": "management_6491",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6083,7 +6083,7 @@
       "title": "management_6493",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6191,7 +6191,7 @@
       "title": "software_541",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6209,7 +6209,7 @@
       "title": "software_543",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6380,7 +6380,7 @@
       "title": "software_747",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6398,7 +6398,7 @@
       "title": "software_749",
       "attributes": {
         "status": "valid",
-        "tags": "n/a"
+        "tags": "ok"
       }
     },
     {
@@ -6443,7 +6443,7 @@
       "title": "software_845",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "recommendation"
       }
     },
     {
@@ -6591,7 +6591,7 @@
       "title": "support_1141",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6600,7 +6600,7 @@
       "title": "support_1142",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6609,7 +6609,7 @@
       "title": "support_1143",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6627,7 +6627,7 @@
       "title": "support_11442",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6636,7 +6636,7 @@
       "title": "support_11451",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6645,7 +6645,7 @@
       "title": "support_11452",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "recommendation"
       }
     },
     {
@@ -6654,7 +6654,7 @@
       "title": "support_11453",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6663,7 +6663,7 @@
       "title": "support_11454",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6672,7 +6672,7 @@
       "title": "support_11461",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6681,7 +6681,7 @@
       "title": "support_11462",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "recommendation"
       }
     },
     {
@@ -6726,7 +6726,7 @@
       "title": "support_11481",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6735,7 +6735,7 @@
       "title": "support_11482",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6744,7 +6744,7 @@
       "title": "support_11483",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6771,7 +6771,7 @@
       "title": "support_12421",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6780,7 +6780,7 @@
       "title": "support_12422",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6789,7 +6789,7 @@
       "title": "support_12423",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6798,7 +6798,7 @@
       "title": "support_12424",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6807,7 +6807,7 @@
       "title": "support_12425",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6816,7 +6816,7 @@
       "title": "support_1243",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6969,7 +6969,7 @@
       "title": "support_8412",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6978,7 +6978,7 @@
       "title": "support_8413",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6987,7 +6987,7 @@
       "title": "support_8414",
       "attributes": {
         "status": "valid",
-        "tags": "deviation"
+        "tags": "ok"
       }
     },
     {
@@ -7005,7 +7005,7 @@
       "title": "support_8422",
       "attributes": {
         "status": "valid",
-        "tags": "ok"
+        "tags": "recommendation"
       }
     },
     {
@@ -7014,7 +7014,7 @@
       "title": "support_8431",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7023,7 +7023,7 @@
       "title": "support_8432",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7032,7 +7032,7 @@
       "title": "support_8441",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -7041,7 +7041,7 @@
       "title": "support_8442",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7049,8 +7049,7 @@
       "type": "std_req",
       "title": "support_8451",
       "attributes": {
-        "status": "valid",
-        "tags": "open"
+        "status": "valid"
       }
     },
     {
@@ -7058,8 +7057,7 @@
       "type": "std_req",
       "title": "support_8452",
       "attributes": {
-        "status": "valid",
-        "tags": "open"
+        "status": "valid"
       }
     },
     {
@@ -7067,8 +7065,7 @@
       "type": "std_req",
       "title": "support_8453",
       "attributes": {
-        "status": "valid",
-        "tags": "open"
+        "status": "valid"
       }
     },
     {
@@ -7077,7 +7074,7 @@
       "title": "support_9411",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -7086,7 +7083,7 @@
       "title": "support_9412",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -7104,7 +7101,7 @@
       "title": "support_9422",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7113,7 +7110,7 @@
       "title": "support_9423",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -7122,7 +7119,7 @@
       "title": "support_9424",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7140,7 +7137,7 @@
       "title": "support_9432",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7149,7 +7146,7 @@
       "title": "support_9433",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -8111,8 +8108,7 @@
       "type": "std_wp",
       "title": "management_551",
       "attributes": {
-        "status": "valid",
-        "tags": "open"
+        "status": "valid"
       }
     },
     {
