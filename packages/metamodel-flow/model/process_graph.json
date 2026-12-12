@@ -2,9 +2,9 @@
   "schema_version": 1,
   "source": {
     "repo": "eclipse-score/process_description",
-    "commit": "9e13d992b69bbcf6c1acf7236abd6bbb3d58c640",
-    "digest": "sha256:4e7f44afc617516f4c037d4018a1927d4154d2dfdaa88cc642f6edb2d4d45b0e",
-    "generated_at": "2026-11-30T16:36:47Z"
+    "commit": "2d56850b67e9fc79ec46301ad8ee677845d2ebfb",
+    "digest": "sha256:119a5ca822d524e64f346c01f6a9c8a7ba213d9e5e78a816673f48e918231482",
+    "generated_at": "2026-12-12T04:09:49Z"
   },
   "nodes": [
     {
@@ -41,15 +41,6 @@
       "attributes": {
         "status": "valid",
         "tags": "implementation"
-      }
-    },
-    {
-      "id": "gd_chklst__platform_security_plan",
-      "type": "gd_chklst",
-      "title": "Platform Security Plan Formal Review Checklist",
-      "attributes": {
-        "status": "valid",
-        "tags": "security_management"
       }
     },
     {
@@ -386,6 +377,15 @@
       }
     },
     {
+      "id": "gd_guidl__security_analysis_tailored",
+      "type": "gd_guidl",
+      "title": "Security Analysis Tailored",
+      "attributes": {
+        "status": "valid",
+        "tags": "security_analysis"
+      }
+    },
+    {
       "id": "gd_guidl__security_manual",
       "type": "gd_guidl",
       "title": "Security Manual Generation",
@@ -407,6 +407,15 @@
       "id": "gd_guidl__security_plan_definitions",
       "type": "gd_guidl",
       "title": "Security plan definitions",
+      "attributes": {
+        "status": "valid",
+        "tags": "security_management"
+      }
+    },
+    {
+      "id": "gd_guidl__security_tailored",
+      "type": "gd_guidl",
+      "title": "Security Mgt Tailored",
       "attributes": {
         "status": "valid",
         "tags": "security_management"
@@ -607,7 +616,7 @@
       "title": "Check of Architecture consistency interfaces in modules",
       "attributes": {
         "status": "valid",
-        "tags": "prio_2_automation,model,check,architecture_design"
+        "tags": "done_automation,model,check,architecture_design"
       }
     },
     {
@@ -679,7 +688,7 @@
       "title": "Check of Architecture linkage metamodel",
       "attributes": {
         "status": "valid",
-        "tags": "prio_1_automation,attribute,check,architecture_design"
+        "tags": "done_automation,attribute,check,architecture_design"
       }
     },
     {
@@ -688,7 +697,7 @@
       "title": "Check of Architecture linkage safety",
       "attributes": {
         "status": "valid",
-        "tags": "prio_1_automation,attribute,check,architecture_design"
+        "tags": "done_automation,attribute,check,architecture_design"
       }
     },
     {
@@ -5462,7 +5471,7 @@
       "title": "management_5425",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5471,7 +5480,7 @@
       "title": "management_5426",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -5480,7 +5489,7 @@
       "title": "management_5427",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5507,7 +5516,7 @@
       "title": "management_5433",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5516,7 +5525,7 @@
       "title": "management_5434",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5543,7 +5552,7 @@
       "title": "management_5451",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -5561,7 +5570,7 @@
       "title": "management_64101",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "recommendation"
       }
     },
     {
@@ -5570,7 +5579,7 @@
       "title": "management_64102",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -5579,7 +5588,7 @@
       "title": "management_64103",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -5588,7 +5597,7 @@
       "title": "management_64104",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -5597,7 +5606,7 @@
       "title": "management_64105",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -5768,7 +5777,7 @@
       "title": "management_64132",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5795,7 +5804,7 @@
       "title": "management_64135",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5813,7 +5822,7 @@
       "title": "management_6422",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5831,7 +5840,7 @@
       "title": "management_6424",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -5912,7 +5921,7 @@
       "title": "management_6455",
       "attributes": {
         "status": "valid",
-        "tags": "n/a"
+        "tags": "ok"
       }
     },
     {
@@ -5975,7 +5984,7 @@
       "title": "management_6464",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6056,7 +6065,7 @@
       "title": "management_6482",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6065,7 +6074,7 @@
       "title": "management_6491",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6083,7 +6092,7 @@
       "title": "management_6493",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6191,7 +6200,7 @@
       "title": "software_541",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6209,7 +6218,7 @@
       "title": "software_543",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6380,7 +6389,7 @@
       "title": "software_747",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6398,7 +6407,7 @@
       "title": "software_749",
       "attributes": {
         "status": "valid",
-        "tags": "n/a"
+        "tags": "ok"
       }
     },
     {
@@ -6443,7 +6452,7 @@
       "title": "software_845",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "recommendation"
       }
     },
     {
@@ -6591,7 +6600,7 @@
       "title": "support_1141",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6600,7 +6609,7 @@
       "title": "support_1142",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6609,7 +6618,7 @@
       "title": "support_1143",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6627,7 +6636,7 @@
       "title": "support_11442",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6636,7 +6645,7 @@
       "title": "support_11451",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6645,7 +6654,7 @@
       "title": "support_11452",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "recommendation"
       }
     },
     {
@@ -6654,7 +6663,7 @@
       "title": "support_11453",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6663,7 +6672,7 @@
       "title": "support_11454",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6672,7 +6681,7 @@
       "title": "support_11461",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6681,7 +6690,7 @@
       "title": "support_11462",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "recommendation"
       }
     },
     {
@@ -6726,7 +6735,7 @@
       "title": "support_11481",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6735,7 +6744,7 @@
       "title": "support_11482",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6744,7 +6753,7 @@
       "title": "support_11483",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6771,7 +6780,7 @@
       "title": "support_12421",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -6780,7 +6789,7 @@
       "title": "support_12422",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6789,7 +6798,7 @@
       "title": "support_12423",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6798,7 +6807,7 @@
       "title": "support_12424",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6807,7 +6816,7 @@
       "title": "support_12425",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -6816,7 +6825,7 @@
       "title": "support_1243",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -6969,7 +6978,7 @@
       "title": "support_8412",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6978,7 +6987,7 @@
       "title": "support_8413",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -6987,7 +6996,7 @@
       "title": "support_8414",
       "attributes": {
         "status": "valid",
-        "tags": "deviation"
+        "tags": "ok"
       }
     },
     {
@@ -7005,7 +7014,7 @@
       "title": "support_8422",
       "attributes": {
         "status": "valid",
-        "tags": "ok"
+        "tags": "recommendation"
       }
     },
     {
@@ -7014,7 +7023,7 @@
       "title": "support_8431",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7023,7 +7032,7 @@
       "title": "support_8432",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7032,7 +7041,7 @@
       "title": "support_8441",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -7041,7 +7050,7 @@
       "title": "support_8442",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7049,8 +7058,7 @@
       "type": "std_req",
       "title": "support_8451",
       "attributes": {
-        "status": "valid",
-        "tags": "open"
+        "status": "valid"
       }
     },
     {
@@ -7058,8 +7066,7 @@
       "type": "std_req",
       "title": "support_8452",
       "attributes": {
-        "status": "valid",
-        "tags": "open"
+        "status": "valid"
       }
     },
     {
@@ -7067,8 +7074,7 @@
       "type": "std_req",
       "title": "support_8453",
       "attributes": {
-        "status": "valid",
-        "tags": "open"
+        "status": "valid"
       }
     },
     {
@@ -7077,7 +7083,7 @@
       "title": "support_9411",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -7086,7 +7092,7 @@
       "title": "support_9412",
       "attributes": {
         "status": "valid",
-        "tags": "action"
+        "tags": "ok"
       }
     },
     {
@@ -7104,7 +7110,7 @@
       "title": "support_9422",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7113,7 +7119,7 @@
       "title": "support_9423",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "n/a"
       }
     },
     {
@@ -7122,7 +7128,7 @@
       "title": "support_9424",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7140,7 +7146,7 @@
       "title": "support_9432",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "ok"
       }
     },
     {
@@ -7149,7 +7155,7 @@
       "title": "support_9433",
       "attributes": {
         "status": "valid",
-        "tags": "open"
+        "tags": "action"
       }
     },
     {
@@ -8035,6 +8041,78 @@
       }
     },
     {
+      "id": "std_req__isosae21434__prj_management_6481",
+      "type": "std_req",
+      "title": "prj_management_6481",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "std_req__isosae21434__prj_management_6482",
+      "type": "std_req",
+      "title": "prj_management_6482",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "std_req__isosae21434__prj_management_6483",
+      "type": "std_req",
+      "title": "prj_management_6483",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "std_req__isosae21434__prj_management_6484",
+      "type": "std_req",
+      "title": "prj_management_6484",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "std_req__isosae21434__prj_management_6485",
+      "type": "std_req",
+      "title": "prj_management_6485",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "std_req__isosae21434__prj_management_6486",
+      "type": "std_req",
+      "title": "prj_management_6486",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "std_req__isosae21434__prj_management_6487",
+      "type": "std_req",
+      "title": "prj_management_6487",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "std_req__isosae21434__prj_management_6488",
+      "type": "std_req",
+      "title": "prj_management_6488",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "std_req__isosae21434__prj_management_6489",
+      "type": "std_req",
+      "title": "prj_management_6489",
+      "attributes": {
+        "status": "valid"
+      }
+    },
+    {
       "id": "std_req__isosae21434__prj_management_6491",
       "type": "std_req",
       "title": "prj_management_6491",
@@ -8111,8 +8189,7 @@
       "type": "std_wp",
       "title": "management_551",
       "attributes": {
-        "status": "valid",
-        "tags": "open"
+        "status": "valid"
       }
     },
     {
@@ -9515,6 +9592,15 @@
       }
     },
     {
+      "id": "wf__rel_yank_module_version",
+      "type": "workflow",
+      "title": "Agree and Communicate Module Version Yank",
+      "attributes": {
+        "status": "valid",
+        "tags": "release_management"
+      }
+    },
+    {
       "id": "wf__req_comp_aou",
       "type": "workflow",
       "title": "Create/Maintain Component AoUs",
@@ -9782,6 +9868,15 @@
       "attributes": {
         "status": "valid",
         "tags": "doc_lifecycle_model_2,change_management"
+      }
+    },
+    {
+      "id": "wp__communication_evidence",
+      "type": "workproduct",
+      "title": "Communication Evidence",
+      "attributes": {
+        "status": "valid",
+        "tags": "doc_lifecycle_model_2,platform_management"
       }
     },
     {
@@ -10534,116 +10629,6 @@
       "source": "gd_chklst__impl_inspection_checklist",
       "relation": "complies",
       "target": "std_req__iso26262__software_942"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6411"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6421"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_64210"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_64211"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6422"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6423"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6424"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6425"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6426"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6427"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6428"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6429"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6431"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6432"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6441"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6442"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6443"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6451"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6452"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6453"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6461"
-    },
-    {
-      "source": "gd_chklst__platform_security_plan",
-      "relation": "complies",
-      "target": "std_req__isosae21434__prj_management_6462"
     },
     {
       "source": "gd_chklst__req_inspection",
@@ -12496,6 +12481,21 @@
       "target": "std_req__isopas8926__44432"
     },
     {
+      "source": "gd_guidl__security_analysis_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__assessment_15821"
+    },
+    {
+      "source": "gd_guidl__security_analysis_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__assessment_15822"
+    },
+    {
+      "source": "gd_guidl__security_analysis_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__assessment_15921"
+    },
+    {
       "source": "gd_guidl__security_manual",
       "relation": "complies",
       "target": "std_req__isosae21434__prj_management_6491"
@@ -12554,6 +12554,51 @@
       "source": "gd_guidl__security_plan_definitions",
       "relation": "complies",
       "target": "std_req__isosae21434__org_management_5461"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6481"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6482"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6483"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6484"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6485"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6486"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6487"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6488"
+    },
+    {
+      "source": "gd_guidl__security_tailored",
+      "relation": "complies",
+      "target": "std_req__isosae21434__prj_management_6489"
     },
     {
       "source": "gd_guidl__tool_qualification",
@@ -16038,21 +16083,6 @@
     {
       "source": "gd_req__sec_argument",
       "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15821"
-    },
-    {
-      "source": "gd_req__sec_argument",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15822"
-    },
-    {
-      "source": "gd_req__sec_argument",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
-    },
-    {
-      "source": "gd_req__sec_argument",
-      "relation": "complies",
       "target": "std_req__isosae21434__continual_8421"
     },
     {
@@ -16163,21 +16193,6 @@
     {
       "source": "gd_req__sec_attr_mitigated_by",
       "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15821"
-    },
-    {
-      "source": "gd_req__sec_attr_mitigated_by",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15822"
-    },
-    {
-      "source": "gd_req__sec_attr_mitigated_by",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
-    },
-    {
-      "source": "gd_req__sec_attr_mitigated_by",
-      "relation": "complies",
       "target": "std_req__isosae21434__continual_8621"
     },
     {
@@ -16199,11 +16214,6 @@
       "source": "gd_req__sec_attr_mitigated_by",
       "relation": "satisfies",
       "target": "wf__analyse_sec_platform_featarch"
-    },
-    {
-      "source": "gd_req__sec_attr_mitigation_issue",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
     },
     {
       "source": "gd_req__sec_attr_mitigation_issue",
@@ -16273,11 +16283,6 @@
     {
       "source": "gd_req__sec_attr_status",
       "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
-    },
-    {
-      "source": "gd_req__sec_attr_status",
-      "relation": "complies",
       "target": "std_req__isosae21434__continual_8322"
     },
     {
@@ -16332,21 +16337,6 @@
     },
     {
       "source": "gd_req__sec_attr_stride_threat_id",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15821"
-    },
-    {
-      "source": "gd_req__sec_attr_stride_threat_id",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15822"
-    },
-    {
-      "source": "gd_req__sec_attr_stride_threat_id",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
-    },
-    {
-      "source": "gd_req__sec_attr_stride_threat_id",
       "relation": "satisfies",
       "target": "wf__analyse_sec_comparch"
     },
@@ -16379,21 +16369,6 @@
       "source": "gd_req__sec_attr_sufficient",
       "relation": "complies",
       "target": "std_req__isosae21434__assessment_15725"
-    },
-    {
-      "source": "gd_req__sec_attr_sufficient",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15821"
-    },
-    {
-      "source": "gd_req__sec_attr_sufficient",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15822"
-    },
-    {
-      "source": "gd_req__sec_attr_sufficient",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
     },
     {
       "source": "gd_req__sec_attr_sufficient",
@@ -16458,16 +16433,6 @@
     {
       "source": "gd_req__sec_attr_teffect",
       "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15822"
-    },
-    {
-      "source": "gd_req__sec_attr_teffect",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
-    },
-    {
-      "source": "gd_req__sec_attr_teffect",
-      "relation": "complies",
       "target": "std_req__isosae21434__continual_8321"
     },
     {
@@ -16509,21 +16474,6 @@
       "source": "gd_req__sec_attr_threat_scenario_id",
       "relation": "complies",
       "target": "std_req__isosae21434__assessment_15725"
-    },
-    {
-      "source": "gd_req__sec_attr_threat_scenario_id",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15821"
-    },
-    {
-      "source": "gd_req__sec_attr_threat_scenario_id",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15822"
-    },
-    {
-      "source": "gd_req__sec_attr_threat_scenario_id",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
     },
     {
       "source": "gd_req__sec_attr_threat_scenario_id",
@@ -16699,21 +16649,6 @@
       "source": "gd_req__sec_structure",
       "relation": "complies",
       "target": "std_req__isosae21434__assessment_15725"
-    },
-    {
-      "source": "gd_req__sec_structure",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15821"
-    },
-    {
-      "source": "gd_req__sec_structure",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15822"
-    },
-    {
-      "source": "gd_req__sec_structure",
-      "relation": "complies",
-      "target": "std_req__isosae21434__assessment_15921"
     },
     {
       "source": "gd_req__sec_structure",
@@ -22118,16 +22053,6 @@
     {
       "source": "wf__mr_vy_security",
       "relation": "input",
-      "target": "wp__audit_report_security"
-    },
-    {
-      "source": "wf__mr_vy_security",
-      "relation": "input",
-      "target": "wp__fdr_reports_security"
-    },
-    {
-      "source": "wf__mr_vy_security",
-      "relation": "input",
       "target": "wp__issue_track_system"
     },
     {
@@ -22243,32 +22168,12 @@
     {
       "source": "wf__p_formal_security_rv",
       "relation": "contains",
-      "target": "gd_chklst__security_package"
-    },
-    {
-      "source": "wf__p_formal_security_rv",
-      "relation": "contains",
-      "target": "gd_chklst__security_plan"
-    },
-    {
-      "source": "wf__p_formal_security_rv",
-      "relation": "contains",
       "target": "gd_guidl__security_plan_definitions"
     },
     {
       "source": "wf__p_formal_security_rv",
       "relation": "input",
-      "target": "wp__module_security_package"
-    },
-    {
-      "source": "wf__p_formal_security_rv",
-      "relation": "input",
       "target": "wp__module_security_plan"
-    },
-    {
-      "source": "wf__p_formal_security_rv",
-      "relation": "input",
-      "target": "wp__platform_security_package"
     },
     {
       "source": "wf__p_formal_security_rv",
@@ -22283,16 +22188,6 @@
     {
       "source": "wf__p_formal_security_rv",
       "relation": "responsible",
-      "target": "rl__security_external_auditor"
-    },
-    {
-      "source": "wf__p_formal_security_rv",
-      "relation": "supported_by",
-      "target": "rl__security_engineer"
-    },
-    {
-      "source": "wf__p_formal_security_rv",
-      "relation": "supported_by",
       "target": "rl__security_manager"
     },
     {
@@ -22348,17 +22243,7 @@
     {
       "source": "wf__p_fs_audit_security",
       "relation": "input",
-      "target": "wp__module_security_package"
-    },
-    {
-      "source": "wf__p_fs_audit_security",
-      "relation": "input",
       "target": "wp__module_security_plan"
-    },
-    {
-      "source": "wf__p_fs_audit_security",
-      "relation": "input",
-      "target": "wp__platform_security_package"
     },
     {
       "source": "wf__p_fs_audit_security",
@@ -22373,16 +22258,6 @@
     {
       "source": "wf__p_fs_audit_security",
       "relation": "responsible",
-      "target": "rl__security_external_auditor"
-    },
-    {
-      "source": "wf__p_fs_audit_security",
-      "relation": "supported_by",
-      "target": "rl__security_engineer"
-    },
-    {
-      "source": "wf__p_fs_audit_security",
-      "relation": "supported_by",
       "target": "rl__security_manager"
     },
     {
@@ -23019,6 +22894,46 @@
       "source": "wf__rel_platform_rel_note",
       "relation": "responsible",
       "target": "rl__project_lead"
+    },
+    {
+      "source": "wf__rel_yank_module_version",
+      "relation": "approved_by",
+      "target": "rl__project_lead"
+    },
+    {
+      "source": "wf__rel_yank_module_version",
+      "relation": "contains",
+      "target": "gd_guidl__rel_management"
+    },
+    {
+      "source": "wf__rel_yank_module_version",
+      "relation": "input",
+      "target": "wp__issue_track_system"
+    },
+    {
+      "source": "wf__rel_yank_module_version",
+      "relation": "output",
+      "target": "wp__communication_evidence"
+    },
+    {
+      "source": "wf__rel_yank_module_version",
+      "relation": "output",
+      "target": "wp__issue_track_system"
+    },
+    {
+      "source": "wf__rel_yank_module_version",
+      "relation": "responsible",
+      "target": "rl__project_lead"
+    },
+    {
+      "source": "wf__rel_yank_module_version",
+      "relation": "supported_by",
+      "target": "rl__committer"
+    },
+    {
+      "source": "wf__rel_yank_module_version",
+      "relation": "supported_by",
+      "target": "rl__security_team"
     },
     {
       "source": "wf__req_comp_aou",
@@ -24656,11 +24571,6 @@
       "target": "std_wp__iso26262__management_655"
     },
     {
-      "source": "wp__audit_report_security",
-      "relation": "complies",
-      "target": "std_wp__isosae21434__org_management_555"
-    },
-    {
       "source": "wp__chm_plan",
       "relation": "complies",
       "target": "std_wp__iso26262__support_851"
@@ -24679,6 +24589,16 @@
       "source": "wp__cmpt_request",
       "relation": "complies",
       "target": "std_wp__iso26262__support_853"
+    },
+    {
+      "source": "wp__communication_evidence",
+      "relation": "complies",
+      "target": "std_req__aspice_40__iic-13-09"
+    },
+    {
+      "source": "wp__communication_evidence",
+      "relation": "complies",
+      "target": "std_req__aspice_40__iic-13-52"
     },
     {
       "source": "wp__component_arch",
@@ -24724,11 +24644,6 @@
       "source": "wp__fdr_reports",
       "relation": "complies",
       "target": "std_wp__iso26262__management_655"
-    },
-    {
-      "source": "wp__fdr_reports_security",
-      "relation": "complies",
-      "target": "std_wp__isosae21434__prj_management_654"
     },
     {
       "source": "wp__feat_request",
@@ -24809,16 +24724,6 @@
       "source": "wp__feature_security_analysis",
       "relation": "complies",
       "target": "std_wp__isosae21434__assessment_15731"
-    },
-    {
-      "source": "wp__feature_security_analysis",
-      "relation": "complies",
-      "target": "std_wp__isosae21434__assessment_15831"
-    },
-    {
-      "source": "wp__feature_security_analysis",
-      "relation": "complies",
-      "target": "std_wp__isosae21434__assessment_15931"
     },
     {
       "source": "wp__feature_security_analysis",
@@ -25118,6 +25023,16 @@
     {
       "source": "wp__platform_security_analysis",
       "relation": "complies",
+      "target": "std_wp__isosae21434__assessment_15631"
+    },
+    {
+      "source": "wp__platform_security_analysis",
+      "relation": "complies",
+      "target": "std_wp__isosae21434__assessment_15731"
+    },
+    {
+      "source": "wp__platform_security_analysis",
+      "relation": "complies",
       "target": "std_wp__isosae21434__development_1055"
     },
     {
@@ -25149,11 +25064,6 @@
       "source": "wp__platform_security_plan",
       "relation": "complies",
       "target": "std_wp__isosae21434__prj_management_651"
-    },
-    {
-      "source": "wp__platform_security_plan",
-      "relation": "complies",
-      "target": "std_wp__isosae21434__prj_management_653"
     },
     {
       "source": "wp__platform_sw_release_note",
@@ -25523,16 +25433,6 @@
     {
       "source": "wp__sw_component_security_analysis",
       "relation": "complies",
-      "target": "std_wp__isosae21434__assessment_15831"
-    },
-    {
-      "source": "wp__sw_component_security_analysis",
-      "relation": "complies",
-      "target": "std_wp__isosae21434__assessment_15931"
-    },
-    {
-      "source": "wp__sw_component_security_analysis",
-      "relation": "complies",
       "target": "std_wp__isosae21434__development_1055"
     },
     {
@@ -25769,6 +25669,21 @@
       "source": "wp__tailoring_work_products",
       "relation": "complies",
       "target": "std_wp__isosae21434__assessment_15531"
+    },
+    {
+      "source": "wp__tailoring_work_products",
+      "relation": "complies",
+      "target": "std_wp__isosae21434__assessment_15831"
+    },
+    {
+      "source": "wp__tailoring_work_products",
+      "relation": "complies",
+      "target": "std_wp__isosae21434__assessment_15931"
+    },
+    {
+      "source": "wp__tailoring_work_products",
+      "relation": "complies",
+      "target": "std_wp__isosae21434__prj_management_653"
     },
     {
       "source": "wp__tlm_plan",
