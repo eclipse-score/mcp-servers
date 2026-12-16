@@ -25,15 +25,13 @@ from pathlib import Path
 
 import pytest
 
-GRAPHIFY_VERSION = "0.9.124"
-
 
 def graphify_command() -> list[str]:
     """Run the pinned graphify CLI from PATH, or through uvx when it is absent."""
     installed = shutil.which("graphify")
     if installed:
         return [installed]
-    return ["uvx", "--from", f"graphifyy[mcp]=={GRAPHIFY_VERSION}", "graphify"]
+    return ["uvx", "--from", "graphifyy[mcp]==0.9.124", "graphify"]
 
 
 GRAPHIFY = graphify_command()
