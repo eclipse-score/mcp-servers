@@ -26,7 +26,7 @@ Provides an MCP server with these tools:
 |------|----------|
 | `initialize_session` | Start with goal, subgoals, assumptions |
 | `set_task_class` | Record a user-selected workflow after ambiguous or unknown detection |
-| `query_graph` | Ask the merged code, domain, and collaboration graph |
+| `query_graph` | Ask the merged code, domain, and collaboration graph. Matches are capped (`limit`, default 20, max 50) and report `total_matches` with a hint to narrow. A specific match also lists its direct neighbors, optionally filtered by `relation` (for example `complies`) |
 | `resolve_requirements` | Check requirement IDs against the local projected requirements graph |
 | `record_decision` | Track a decision + reasoning |
 | `record_outcome` | Record pass/fail + coverage for learning |
