@@ -40,9 +40,6 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - name: Check out repository
         if: github.event.action != 'closed'
