@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "artifacts": {
+    "code-context-discipline": {
+      "kind": "code",
+      "repository": "mcp-servers",
+      "path": "graphify-out/graph.json",
+      "description": "context-discipline package",
+      "path_prefix": "packages/context-discipline/",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "code-metamodel-flow": {
+      "kind": "code",
+      "repository": "mcp-servers",
+      "path": "graphify-out/graph.json",
+      "description": "metamodel-flow package",
+      "path_prefix": "packages/metamodel-flow/",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "code-sdlc-harness": {
+      "kind": "code",
+      "repository": "mcp-servers",
+      "path": "graphify-out/graph.json",
+      "description": "sdlc-harness package",
+      "path_prefix": "packages/sdlc-harness/",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "code-graphify-codegraph": {
+      "kind": "code",
+      "repository": "mcp-servers",
+      "path": "graphify-out/graph.json",
+      "description": "graphify-codegraph package",
+      "path_prefix": "packages/graphify-codegraph/",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "code-apm-setup": {
+      "kind": "code",
+      "repository": "mcp-servers",
+      "path": "graphify-out/graph.json",
+      "description": "apm-setup package",
+      "path_prefix": "packages/apm-setup/",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "code-score-context": {
+      "kind": "code",
+      "repository": "mcp-servers",
+      "path": "graphify-out/graph.json",
+      "description": "score-context library",
+      "path_prefix": "libs/score-context/",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "process-schema": {
+      "kind": "process",
+      "repository": "eclipse-score/process_description",
+      "path": "packages/metamodel-flow/model/process_graph.json",
+      "description": "metamodel: node types and relations with counts",
+      "view": "schema"
+    },
+    "process-instances": {
+      "kind": "process",
+      "repository": "eclipse-score/process_description",
+      "path": "packages/metamodel-flow/model/process_graph.json",
+      "description": "process graph: every requirement and workflow instance"
+    },
+    "repo-kyron": {
+      "kind": "code",
+      "repository": "eclipse-score/kyron",
+      "path": "",
+      "description": "kyron central graph",
+      "central": "kyron",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "repo-persistency": {
+      "kind": "code",
+      "repository": "eclipse-score/persistency",
+      "path": "",
+      "description": "persistency central graph",
+      "central": "persistency",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "repo-logging": {
+      "kind": "code",
+      "repository": "eclipse-score/logging",
+      "path": "",
+      "description": "logging central graph",
+      "central": "logging",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "repo-config_management": {
+      "kind": "code",
+      "repository": "eclipse-score/config_management",
+      "path": "",
+      "description": "config_management central graph",
+      "central": "config_management",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "repo-time": {
+      "kind": "code",
+      "repository": "eclipse-score/time",
+      "path": "",
+      "description": "time central graph",
+      "central": "time",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "repo-lifecycle": {
+      "kind": "code",
+      "repository": "eclipse-score/lifecycle",
+      "path": "",
+      "description": "lifecycle central graph",
+      "central": "lifecycle",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "repo-baselibs": {
+      "kind": "code",
+      "repository": "eclipse-score/baselibs",
+      "path": "",
+      "description": "baselibs central graph",
+      "central": "baselibs",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "repo-communication": {
+      "kind": "code",
+      "repository": "eclipse-score/communication",
+      "path": "",
+      "description": "communication central graph",
+      "central": "communication",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "repo-crypto": {
+      "kind": "code",
+      "repository": "eclipse-score/crypto",
+      "path": "",
+      "description": "crypto central graph",
+      "central": "crypto",
+      "exclude_relations": [
+        "contains"
+      ]
+    },
+    "overview-kyron": {
+      "kind": "code",
+      "repository": "eclipse-score/kyron",
+      "path": "",
+      "description": "kyron directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "kyron"
+    },
+    "overview-persistency": {
+      "kind": "code",
+      "repository": "eclipse-score/persistency",
+      "path": "",
+      "description": "persistency directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "persistency"
+    },
+    "overview-logging": {
+      "kind": "code",
+      "repository": "eclipse-score/logging",
+      "path": "",
+      "description": "logging directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "logging"
+    },
+    "overview-config_management": {
+      "kind": "code",
+      "repository": "eclipse-score/config_management",
+      "path": "",
+      "description": "config_management directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "config_management"
+    },
+    "overview-time": {
+      "kind": "code",
+      "repository": "eclipse-score/time",
+      "path": "",
+      "description": "time directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "time"
+    },
+    "overview-lifecycle": {
+      "kind": "code",
+      "repository": "eclipse-score/lifecycle",
+      "path": "",
+      "description": "lifecycle directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "lifecycle"
+    },
+    "overview-baselibs": {
+      "kind": "code",
+      "repository": "eclipse-score/baselibs",
+      "path": "",
+      "description": "baselibs directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "baselibs"
+    },
+    "overview-communication": {
+      "kind": "code",
+      "repository": "eclipse-score/communication",
+      "path": "",
+      "description": "communication directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "communication"
+    },
+    "overview-crypto": {
+      "kind": "code",
+      "repository": "eclipse-score/crypto",
+      "path": "",
+      "description": "crypto directory overview",
+      "view": "modules",
+      "module_depth": 2,
+      "central": "crypto"
+    }
+  },
+  "groups": {}
+}
