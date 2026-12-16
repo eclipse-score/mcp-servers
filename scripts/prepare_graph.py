@@ -35,15 +35,20 @@ DEFINING_RELATIONS = {"contains", "defines", "method"}
 
 def prune(data: dict) -> dict:
     links = data.get("links", [])
-    defined = {link["target"] for link in links if link["relation"] in DEFINING_RELATIONS}
+    defined = {
+        link["target"] for link in links if link["relation"] in DEFINING_RELATIONS
+    }
     stubs = {
-        node["id"] for node in data["nodes"]
-        if node.get("file_type") == "code" and not node.get("source_file")
+        node["id"]
+        for node in data["nodes"]
+        if node.get("file_type") == "code"
+        and not node.get("source_file")
         and node["id"] not in defined
     }
     data["nodes"] = [node for node in data["nodes"] if node["id"] not in stubs]
     data["links"] = [
-        link for link in links
+        link
+        for link in links
         if link["source"] not in stubs and link["target"] not in stubs
     ]
     return data
@@ -61,8 +66,15 @@ def main() -> int:
         work = Path(tmp)
         (work / "graph.json").write_text(json.dumps(data), encoding="utf-8")
         subprocess.run(
-            ["graphify", "cluster-only", str(work), "--graph", str(work / "graph.json"),
-             "--no-viz", "--no-label"],
+            [
+                "graphify",
+                "cluster-only",
+                str(work),
+                "--graph",
+                str(work / "graph.json"),
+                "--no-viz",
+                "--no-label",
+            ],
             check=True,
         )
         clustered = work / "graphify-out"
@@ -70,7 +82,9 @@ def main() -> int:
         report = clustered / "GRAPH_REPORT.md"
         if report.is_file():
             shutil.copy(report, args.graph.parent / "GRAPH_REPORT.md")
-    print(f"Pruned {before - len(data['nodes'])} stub nodes, {len(data['nodes'])} remain")
+    print(
+        f"Pruned {before - len(data['nodes'])} stub nodes, {len(data['nodes'])} remain"
+    )
     return 0
 
 

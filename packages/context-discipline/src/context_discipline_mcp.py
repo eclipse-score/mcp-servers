@@ -508,13 +508,19 @@ class ContextDisciplineMCP:
                     continue
                 if edge.source in matched_ids or edge.target in matched_ids:
                     other = edge.target if edge.source in matched_ids else edge.source
-                    neighbors.append({
-                        "from": edge.source,
-                        "relation": edge.relation,
-                        "to": edge.target,
-                        "label": graph.nodes[other].label if other in graph.nodes else other,
-                    })
-            neighbors.sort(key=lambda item: (item["from"], item["relation"], item["to"]))
+                    neighbors.append(
+                        {
+                            "from": edge.source,
+                            "relation": edge.relation,
+                            "to": edge.target,
+                            "label": graph.nodes[other].label
+                            if other in graph.nodes
+                            else other,
+                        }
+                    )
+            neighbors.sort(
+                key=lambda item: (item["from"], item["relation"], item["to"])
+            )
         truncated_neighbors = len(neighbors) > QUERY_NEIGHBOR_LIMIT
         result: dict[str, Any] = {
             "query": query,

@@ -30,11 +30,22 @@ import json
 import re
 from pathlib import Path
 
-CPP_TYPE = re.compile(r"^\s*(?:template\s*<[^>]*>\s*)?(class|struct|enum(?:\s+class)?)\s+(\w+)\s*(?:final\s*)?[{:]")
+CPP_TYPE = re.compile(
+    r"^\s*(?:template\s*<[^>]*>\s*)?(class|struct|enum(?:\s+class)?)\s+(\w+)\s*(?:final\s*)?[{:]"
+)
 CPP_INCLUDE = re.compile(r'#include\s+"score/([^/"]+)/')
 RUST_ITEM = re.compile(r"^pub\s+(?:unsafe\s+)?(struct|enum|trait|fn|type)\s+(\w+)")
 RUST_USE = re.compile(r"\buse\s+([a-zA-Z_][\w]*)::")
-SKIP_PARTS = {"test", "tests", "mock", "mocks", "examples", "example", "benches", "detail"}
+SKIP_PARTS = {
+    "test",
+    "tests",
+    "mock",
+    "mocks",
+    "examples",
+    "example",
+    "benches",
+    "detail",
+}
 
 
 def cpp_modules(repo: Path) -> dict[str, dict]:
@@ -72,7 +83,9 @@ def rust_modules(repo: Path) -> dict[str, dict]:
                 continue
             rel = str(source.relative_to(repo))
             entry["files"].append(rel)
-            for line in source.read_text(encoding="utf-8", errors="replace").splitlines():
+            for line in source.read_text(
+                encoding="utf-8", errors="replace"
+            ).splitlines():
                 match = RUST_ITEM.match(line)
                 if match:
                     entry["types"].append((match.group(1), match.group(2), rel))
@@ -91,22 +104,38 @@ def build(repo: Path, name: str) -> dict:
         if not entry["types"] and not entry["deps"]:
             continue
         module_id = f"{name}:{module}"
-        nodes.append({
-            "id": module_id, "label": module, "file_type": "module",
-            "source_file": "", "community_name": module,
-        })
+        nodes.append(
+            {
+                "id": module_id,
+                "label": module,
+                "file_type": "module",
+                "source_file": "",
+                "community_name": module,
+            }
+        )
         for kind, type_name, source in entry["types"]:
             type_id = f"{module_id}::{type_name}"
-            nodes.append({
-                "id": type_id, "label": type_name, "file_type": kind,
-                "source_file": source, "community_name": module,
-            })
-            edges.append({"source": module_id, "target": type_id,
-                          "relation": "contains"})
+            nodes.append(
+                {
+                    "id": type_id,
+                    "label": type_name,
+                    "file_type": kind,
+                    "source_file": source,
+                    "community_name": module,
+                }
+            )
+            edges.append(
+                {"source": module_id, "target": type_id, "relation": "contains"}
+            )
         for dep in sorted(entry["deps"]):
             if dep in modules:
-                edges.append({"source": module_id, "target": f"{name}:{dep}",
-                              "relation": "depends"})
+                edges.append(
+                    {
+                        "source": module_id,
+                        "target": f"{name}:{dep}",
+                        "relation": "depends",
+                    }
+                )
     kept = {n["id"] for n in nodes}
     edges = [e for e in edges if e["source"] in kept and e["target"] in kept]
     return {"nodes": nodes, "links": edges}

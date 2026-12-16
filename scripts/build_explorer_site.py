@@ -49,8 +49,10 @@ def main() -> int:
         if not explorer.has_graph_data(entry):
             continue
         nodes, edges = explorer.read_subgraph(index, artifact_id)
-        for group, builder in (("folders", explorer.build_views),
-                               ("communities", explorer.build_community_views)):
+        for group, builder in (
+            ("folders", explorer.build_views),
+            ("communities", explorer.build_community_views),
+        ):
             views = builder(nodes, edges)
             folder = data / artifact_id / group
             folder.mkdir(parents=True, exist_ok=True)
@@ -58,13 +60,15 @@ def main() -> int:
                 (folder / f"{explorer.view_key(path)}.json").write_text(
                     json.dumps(view), encoding="utf-8"
                 )
-        artifacts.append({
-            "id": artifact_id,
-            "kind": entry.get("kind"),
-            "repository": entry.get("repository"),
-            "description": entry.get("description"),
-            "category": explorer.artifact_category(entry),
-        })
+        artifacts.append(
+            {
+                "id": artifact_id,
+                "kind": entry.get("kind"),
+                "repository": entry.get("repository"),
+                "description": entry.get("description"),
+                "category": explorer.artifact_category(entry),
+            }
+        )
     (data / "artifacts.json").write_text(json.dumps(artifacts), encoding="utf-8")
 
     html = explorer.EXPLORER_HTML.replace(
@@ -73,7 +77,9 @@ def main() -> int:
     (out / "index.html").write_text(html, encoding="utf-8")
     vendor = out / "vendor"
     vendor.mkdir(exist_ok=True)
-    shutil.copy(SCRIPTS / "vendor" / "vis-network.min.js", vendor / "vis-network.min.js")
+    shutil.copy(
+        SCRIPTS / "vendor" / "vis-network.min.js", vendor / "vis-network.min.js"
+    )
     print(f"Exported {len(artifacts)} artifacts to {out}")
     return 0
 

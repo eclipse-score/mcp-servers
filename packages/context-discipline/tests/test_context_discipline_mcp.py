@@ -369,13 +369,19 @@ def test_query_graph_caps_matches_and_hints_how_to_narrow(tmp_path: Path) -> Non
     graph_path = tmp_path / "graphify-out" / "graph.json"
     graph_path.parent.mkdir()
     graph_path.write_text(
-        json.dumps({
-            "nodes": [
-                {"id": f"tst_item__item_{i:03d}", "label": f"Item {i}", "type": "tst_item"}
-                for i in range(30)
-            ],
-            "links": [],
-        }),
+        json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": f"tst_item__item_{i:03d}",
+                        "label": f"Item {i}",
+                        "type": "tst_item",
+                    }
+                    for i in range(30)
+                ],
+                "links": [],
+            }
+        ),
         encoding="utf-8",
     )
     manager = ContextDisciplineMCP(str(tmp_path))
@@ -393,7 +399,9 @@ def test_query_graph_does_not_match_its_own_retrieval_records(tmp_path: Path) ->
     graph_path = tmp_path / "graphify-out" / "graph.json"
     graph_path.parent.mkdir()
     graph_path.write_text(
-        json.dumps({"nodes": [{"id": "tst_echo__node", "label": "Echo", "type": "tst_echo"}]}),
+        json.dumps(
+            {"nodes": [{"id": "tst_echo__node", "label": "Echo", "type": "tst_echo"}]}
+        ),
         encoding="utf-8",
     )
     manager = ContextDisciplineMCP(str(tmp_path))
@@ -413,21 +421,33 @@ def test_query_graph_does_not_match_its_own_retrieval_records(tmp_path: Path) ->
     assert second["total_matches"] == 1
 
 
-def test_query_graph_lists_neighbors_of_specific_match_by_relation(tmp_path: Path) -> None:
+def test_query_graph_lists_neighbors_of_specific_match_by_relation(
+    tmp_path: Path,
+) -> None:
     graph_path = tmp_path / "graphify-out" / "graph.json"
     graph_path.parent.mkdir()
     graph_path.write_text(
-        json.dumps({
-            "nodes": [
-                {"id": "tst_review", "label": "Review", "type": "tst_review_type"},
-                {"id": "tst_req__a", "label": "Req A", "type": "tst_item"},
-                {"id": "tst_req__b", "label": "Req B", "type": "tst_item"},
-            ],
-            "links": [
-                {"source": "tst_review", "target": "tst_req__a", "relation": "complies"},
-                {"source": "tst_review", "target": "tst_req__b", "relation": "satisfies"},
-            ],
-        }),
+        json.dumps(
+            {
+                "nodes": [
+                    {"id": "tst_review", "label": "Review", "type": "tst_review_type"},
+                    {"id": "tst_req__a", "label": "Req A", "type": "tst_item"},
+                    {"id": "tst_req__b", "label": "Req B", "type": "tst_item"},
+                ],
+                "links": [
+                    {
+                        "source": "tst_review",
+                        "target": "tst_req__a",
+                        "relation": "complies",
+                    },
+                    {
+                        "source": "tst_review",
+                        "target": "tst_req__b",
+                        "relation": "satisfies",
+                    },
+                ],
+            }
+        ),
         encoding="utf-8",
     )
     manager = ContextDisciplineMCP(str(tmp_path))

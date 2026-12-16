@@ -40,7 +40,8 @@ def fetch_module(name: str, out: Path) -> bool:
     with tempfile.TemporaryDirectory() as tmp:
         pulled = subprocess.run(
             ["oras", "pull", f"{GRAPH_REPOSITORY}/{name}:main", "-o", tmp],
-            capture_output=True, text=True,
+            capture_output=True,
+            text=True,
         )
         if pulled.returncode != 0:
             print(f"skipping {name}: {pulled.stderr.strip()}", file=sys.stderr)
@@ -60,8 +61,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("modules", type=Path)
     parser.add_argument("--group", action="append", default=[])
-    parser.add_argument("--out", type=Path,
-                        default=REPO_ROOT / ".score-local" / "repo-graphs")
+    parser.add_argument(
+        "--out", type=Path, default=REPO_ROOT / ".score-local" / "repo-graphs"
+    )
     args = parser.parse_args()
 
     data = json.loads(args.modules.read_text(encoding="utf-8"))

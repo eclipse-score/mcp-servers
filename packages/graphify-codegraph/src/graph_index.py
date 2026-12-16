@@ -64,7 +64,9 @@ def artifact_file(root: Path, entry: dict[str, Any]) -> Path:
     return path if path.is_absolute() else root / path
 
 
-def read_graph(root: Path, entry: dict[str, Any]) -> tuple[list[dict], list[dict]]:
+def read_graph(
+    root: Path, entry: dict[str, Any]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return the artifact's nodes and edges after its filter and view are applied."""
     nodes, edges = read_source(root, entry)
     prefix = entry.get("path_prefix")
@@ -95,22 +97,29 @@ DEFINING_RELATIONS = {"contains", "defines", "method"}
 
 
 def drop_external_stubs(
-    nodes: list[dict], edges: list[dict]
-) -> tuple[list[dict], list[dict]]:
+    nodes: list[dict[str, Any]], edges: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Remove code nodes that only get referenced and are never defined in the
     scanned repository (std/third-party types, test-framework bases). They have
     no source file and no defining edge, and they glue unrelated code together."""
     defined = {e["target"] for e in edges if e["relation"] in DEFINING_RELATIONS}
     stubs = {
-        node["id"] for node in nodes
-        if node["type"] == "code" and not node["source_file"] and node["id"] not in defined
+        node["id"]
+        for node in nodes
+        if node["type"] == "code"
+        and not node["source_file"]
+        and node["id"] not in defined
     }
     kept = [node for node in nodes if node["id"] not in stubs]
-    kept_edges = [e for e in edges if e["source"] not in stubs and e["target"] not in stubs]
+    kept_edges = [
+        e for e in edges if e["source"] not in stubs and e["target"] not in stubs
+    ]
     return kept, kept_edges
 
 
-def folder_links(nodes: list[dict], edges: list[dict]) -> list[dict]:
+def folder_links(
+    nodes: list[dict[str, Any]], edges: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
     """Attach nodes without edges (package manifests, ``__init__.py``) to the
     connected nodes in their own folder, so they anchor their package."""
     connected = {e["source"] for e in edges} | {e["target"] for e in edges}
@@ -119,20 +128,26 @@ def folder_links(nodes: list[dict], edges: list[dict]) -> list[dict]:
         if node["id"] in connected and node["source_file"]:
             folder = node["source_file"].rpartition("/")[0]
             members.setdefault(folder, []).append(node["id"])
-    links = []
+    links: list[dict[str, Any]] = []
     for node in nodes:
         if node["id"] in connected or not node["source_file"]:
             continue
         folder = node["source_file"].rpartition("/")[0]
         for member in members.get(folder, []):
-            links.append({"source": node["id"], "target": member,
-                          "relation": "in_folder", "confidence": "DERIVED"})
+            links.append(
+                {
+                    "source": node["id"],
+                    "target": member,
+                    "relation": "in_folder",
+                    "confidence": "DERIVED",
+                }
+            )
     return links
 
 
 def module_view(
-    nodes: list[dict], edges: list[dict], depth: int
-) -> tuple[list[dict], list[dict]]:
+    nodes: list[dict[str, Any]], edges: list[dict[str, Any]], depth: int
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Collapse code nodes into directories ``depth`` levels deep, with counts."""
     module_of: dict[str, str] = {}
     for node in nodes:
@@ -169,7 +184,9 @@ def module_view(
     return module_nodes, module_edges
 
 
-def schema_view(nodes: list[dict], edges: list[dict]) -> tuple[list[dict], list[dict]]:
+def schema_view(
+    nodes: list[dict[str, Any]], edges: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Collapse instances to one node per type, with counts on nodes and edges."""
     type_of = {node["id"]: node["type"] for node in nodes}
     counts: dict[str, int] = {}
@@ -202,12 +219,15 @@ def schema_view(nodes: list[dict], edges: list[dict]) -> tuple[list[dict], list[
     return type_nodes, type_edges
 
 
-def read_source(root: Path, entry: dict[str, Any]) -> tuple[list[dict], list[dict]]:
+def read_source(
+    root: Path, entry: dict[str, Any]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return nodes and edges normalised across code and metamodel artifacts."""
     file = artifact_file(root, entry)
     if not file.is_file():
         raise GraphIndexError(f"artifact file not found: {file}")
-    data = json.loads(file.read_text(encoding="utf-8"))
+    data: dict[str, Any] = json.loads(file.read_text(encoding="utf-8"))
+    nodes: list[dict[str, Any]]
     if entry["kind"] == "code":
         nodes = [
             {
@@ -370,13 +390,13 @@ def query_artifact(
         for token in re.findall(r"[a-z0-9_]+", question.lower())
         if len(token) >= 3
     }
-    scored = []
+    scored: list[tuple[int, dict[str, Any]]] = []
     for node in nodes:
         text = f"{node['id']} {node['label']}".lower()
         hits = sum(1 for token in tokens if token in text)
         if hits:
             scored.append((hits, node))
-    scored.sort(key=lambda item: (-item[0], item[1]["id"]))
+    scored.sort(key=lambda item: (-item[0], str(item[1]["id"])))
     if not scored:
         return f"[{artifact_id}] no nodes match the question\n"
     lines = [f"[{artifact_id}] {len(scored)} matching node(s)"]
@@ -540,7 +560,10 @@ def filters_from_args(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def cmd_group(args: argparse.Namespace, index: dict[str, Any], root: Path) -> None:
-    links = [tuple(link) for link in args.link or []]
+    raw_links: list[list[str]] = args.link or []
+    links: list[tuple[str, str, str]] = [
+        (link[0], link[1], link[2]) for link in raw_links
+    ]
     add_group(index, root, args.name, args.member, links)
     print(f"group {args.name}: {len(args.member)} member(s), {len(links)} link(s)")
 

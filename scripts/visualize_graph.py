@@ -34,9 +34,21 @@ from pathlib import Path
 
 VIS_CDN = "https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"
 COLORS = [
-    "#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f",
-    "#edc948", "#b07aa1", "#ff9da7", "#9c755f", "#bab0ac",
-    "#8c564b", "#e15759", "#79706e", "#f28e2b", "#4e79a7",
+    "#4e79a7",
+    "#f28e2b",
+    "#e15759",
+    "#76b7b2",
+    "#59a14f",
+    "#edc948",
+    "#b07aa1",
+    "#ff9da7",
+    "#9c755f",
+    "#bab0ac",
+    "#8c564b",
+    "#e15759",
+    "#79706e",
+    "#f28e2b",
+    "#4e79a7",
 ]
 
 
@@ -47,16 +59,20 @@ def load_graph(path: Path) -> tuple[list[dict], list[dict]]:
         {
             "id": str(n["id"]),
             "label": str(n.get("label") or n.get("title") or n["id"]),
-            "community": str(n.get("community_name") or n.get("community")
-                             or n.get("type") or ""),
+            "community": str(
+                n.get("community_name") or n.get("community") or n.get("type") or ""
+            ),
             "file": str(n.get("source_file") or ""),
         }
         for n in data.get("nodes", [])
     ]
     raw = data.get("links") or data.get("edges", [])
     edges = [
-        {"source": str(e["source"]), "target": str(e["target"]),
-         "relation": str(e.get("relation", ""))}
+        {
+            "source": str(e["source"]),
+            "target": str(e["target"]),
+            "relation": str(e.get("relation", "")),
+        }
         for e in raw
     ]
     return nodes, edges
@@ -79,10 +95,7 @@ def analyze(nodes: list[dict], edges: list[dict]) -> dict:
             deg[t] += 1
             pairs[tuple(sorted((s, t)))] += 1
 
-    duplicates = [
-        {"nodes": list(k), "count": v}
-        for k, v in pairs.items() if v > 1
-    ]
+    duplicates = [{"nodes": list(k), "count": v} for k, v in pairs.items() if v > 1]
 
     isolated = [n for n in nodes if deg[n["id"]] == 0]
 
@@ -167,13 +180,15 @@ def analyze(nodes: list[dict], edges: list[dict]) -> dict:
     # Community / cluster density
     communities = Counter(n["community"] for n in nodes if n["community"])
     densest = [
-        {"name": name, "count": count}
-        for name, count in communities.most_common(5)
+        {"name": name, "count": count} for name, count in communities.most_common(5)
     ]
 
     top_hubs = [
-        {"id": nid, "label": next(n["label"] for n in nodes if n["id"] == nid),
-         "degree": degree}
+        {
+            "id": nid,
+            "label": next(n["label"] for n in nodes if n["id"] == nid),
+            "degree": degree,
+        }
         for nid, degree in deg.most_common(10)
     ]
 
@@ -189,8 +204,10 @@ def analyze(nodes: list[dict], edges: list[dict]) -> dict:
         "cycle_count": len(cycles),
         "largest_cycle": max((len(c) for c in cycles), default=0),
         "cycle_examples": [
-            {"nodes": [nodes[i]["label"] for i in range(min(6, len(c)))],
-             "size": len(c)}
+            {
+                "nodes": [nodes[i]["label"] for i in range(min(6, len(c)))],
+                "size": len(c),
+            }
             for c in sorted(cycles, key=len, reverse=True)[:5]
         ],
         "top_hubs": top_hubs,
@@ -198,10 +215,8 @@ def analyze(nodes: list[dict], edges: list[dict]) -> dict:
     }
 
 
-def render_html(title: str, stats: dict, nodes: list[dict],
-                edges: list[dict]) -> str:
+def render_html(title: str, stats: dict, nodes: list[dict], edges: list[dict]) -> str:
     """Build a self-contained interactive HTML report."""
-    nodes_by_id = {n["id"]: n for n in nodes}
 
     # Build vis-network data
     deg_map = {h["id"]: h["degree"] for h in stats["top_hubs"]}
@@ -211,35 +226,40 @@ def render_html(title: str, stats: dict, nodes: list[dict],
     }
     # Assign colors to all communities
     all_communities = {n["community"] for n in nodes}
-    for i, c in enumerate(sorted(all_communities)):
+    for c in sorted(all_communities):
         if c not in community_colors:
             community_colors[c] = COLORS[len(community_colors) % len(COLORS)]
 
     vis_nodes = []
     for n in nodes:
-        vis_nodes.append({
-            "id": n["id"],
-            "label": n["label"],
-            "value": deg_map.get(n["id"], 1),
-            "color": community_colors.get(n["community"], "#4e79a7"),
-            "title": f"{n['label']}\n{', '.join(filter(None, [n['file'], n['community']]))}",
-        })
+        vis_nodes.append(
+            {
+                "id": n["id"],
+                "label": n["label"],
+                "value": deg_map.get(n["id"], 1),
+                "color": community_colors.get(n["community"], "#4e79a7"),
+                "title": title,
+            }
+        )
 
     vis_edges = [
-        {"from": e["source"], "to": e["target"],
-         "label": e["relation"] if e["relation"] != "contains" else ""}
+        {
+            "from": e["source"],
+            "to": e["target"],
+            "label": e["relation"] if e["relation"] != "contains" else "",
+        }
         for e in edges
     ]
 
     hub_rows = "".join(
         f'<div class="flaw hub"><b>{escape(h["label"])}</b> '
-        f'— degree {h["degree"]}</div>'
+        f"— degree {h['degree']}</div>"
         for h in stats["top_hubs"]
     )
 
     cycle_rows = "".join(
         f'<div class="flaw"><b>Cycle ({c["size"]} nodes)</b>: '
-        f'{" → ".join(escape(x) for x in c["nodes"])}</div>'
+        f"{' → '.join(escape(x) for x in c['nodes'])}</div>"
         for c in stats["cycle_examples"]
     )
 
@@ -248,7 +268,7 @@ def render_html(title: str, stats: dict, nodes: list[dict],
         if stats["isolated_count"] and deg_map.get(n["id"], 0) == 0:
             iso_rows += (
                 f'<div class="flaw ok"><b>{escape(n["label"])}</b> '
-                f'— isolated (no edges)</div>\n'
+                f"— isolated (no edges)</div>\n"
             )
             if len(iso_rows) > 2000:
                 break
@@ -308,20 +328,33 @@ def render_html(title: str, stats: dict, nodes: list[dict],
   <div id="summary">
     <div class="stat"><span>Nodes</span><span>{stats["node_count"]}</span></div>
     <div class="stat"><span>Edges</span><span>{stats["edge_count"]}</span></div>
-    <div class="stat"><span>Components</span><span>{stats["component_count"]}</span></div>
-    <div class="stat"><span>Isolated nodes</span><span>{stats["isolated_count"]}</span></div>
+    <div class="stat">
+      <span>Components</span>
+      <span>{stats["component_count"]}</span>
+    </div>
+    <div class="stat">
+      <span>Isolated nodes</span>
+      <span>{stats["isolated_count"]}</span>
+    </div>
     <div class="stat"><span>Cycles</span><span>{stats["cycle_count"]}</span></div>
-    <div class="stat"><span>Duplicate edges</span><span>{stats["duplicate_edge_count"]}</span></div>
+    <div class="stat">
+      <span>Duplicate edges</span>
+      <span>{stats["duplicate_edge_count"]}</span>
+    </div>
   </div>
   <input id="search" placeholder="Search nodes..." />
   <div id="results"></div>
   <h2>Top hub nodes</h2>
   {hub_rows}
   <h2>Circular dependencies</h2>
-  {cycle_rows if cycle_rows else '<div class="flaw ok">No circular dependencies found</div>'}
+  {
+        cycle_rows
+        if cycle_rows
+        else '<div class="flaw ok">No circular dependencies found</div>'
+    }
   <h2>Isolated nodes</h2>
   <div id="iso-list">
-    {iso_rows if iso_rows else f'<div class="flaw ok">None found</div>'}
+    {iso_rows if iso_rows else '<div class="flaw ok">None found</div>'}
   </div>
   <h2>Largest clusters</h2>
   {community_rows}
@@ -394,10 +427,15 @@ document.querySelectorAll(".flaw").forEach(el => {{
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--graph", type=Path, required=True,
-                        help="Path to graph JSON file")
-    parser.add_argument("--out", type=Path, default=None,
-                        help="Output HTML path (default: <graph dir>/graph-viz.html)")
+    parser.add_argument(
+        "--graph", type=Path, required=True, help="Path to graph JSON file"
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Output HTML path (default: <graph dir>/graph-viz.html)",
+    )
     args = parser.parse_args()
 
     nodes, edges = load_graph(args.graph)
@@ -410,9 +448,11 @@ def main() -> int:
     out_path.write_text(html, encoding="utf-8")
 
     print(f"Nodes: {stats['node_count']}, Edges: {stats['edge_count']}")
-    print(f"Components: {stats['component_count']}, "
-          f"Isolated: {stats['isolated_count']}, "
-          f"Cycles: {stats['cycle_count']}")
+    print(
+        f"Components: {stats['component_count']}, "
+        f"Isolated: {stats['isolated_count']}, "
+        f"Cycles: {stats['cycle_count']}"
+    )
     print(f"Wrote: {out_path}")
     return 0
 

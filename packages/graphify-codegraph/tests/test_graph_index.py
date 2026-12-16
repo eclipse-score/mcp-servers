@@ -14,6 +14,7 @@
 import json
 import shutil
 from pathlib import Path
+from typing import Any
 
 import graph_index
 import pytest
@@ -43,7 +44,7 @@ def write_graphs(root: Path) -> None:
         ],
         "links": [{"source": "a_func", "target": "b_func", "relation": "calls"}],
     }
-    process = {
+    process: dict[str, Any] = {
         "schema_version": 1,
         "source": {},
         "nodes": [
@@ -83,7 +84,7 @@ def repo(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def index(repo: Path) -> dict:
+def index(repo: Path) -> dict[str, Any]:
     idx = graph_index.empty_index()
     graph_index.add_artifact(
         idx, "code-main", "code", "mcp-servers", "graphify-out/graph.json"
@@ -94,7 +95,7 @@ def index(repo: Path) -> dict:
     return idx
 
 
-def test_add_rejects_duplicates_and_bad_input(index: dict) -> None:
+def test_add_rejects_duplicates_and_bad_input(index: dict[str, Any]) -> None:
     with pytest.raises(graph_index.GraphIndexError, match="exists"):
         graph_index.add_artifact(index, "code-main", "code", "x", "y")
     with pytest.raises(graph_index.GraphIndexError, match="kind"):
@@ -103,7 +104,7 @@ def test_add_rejects_duplicates_and_bad_input(index: dict) -> None:
         graph_index.add_artifact(index, "bad id", "code", "x", "y")
 
 
-def test_select_by_kind_repo_and_group(repo: Path, index: dict) -> None:
+def test_select_by_kind_repo_and_group(repo: Path, index: dict[str, Any]) -> None:
     graph_index.add_group(index, repo, "all", ["code-main", "process"], [])
     assert graph_index.select(index, kind="process") == ["process"]
     assert graph_index.select(index, repo="mcp-servers") == ["code-main"]
@@ -113,7 +114,7 @@ def test_select_by_kind_repo_and_group(repo: Path, index: dict) -> None:
         graph_index.select(index, group="missing")
 
 
-def test_read_graph_normalises_both_formats(repo: Path, index: dict) -> None:
+def test_read_graph_normalises_both_formats(repo: Path, index: dict[str, Any]) -> None:
     code_nodes, code_edges = graph_index.read_graph(
         repo, index["artifacts"]["code-main"]
     )
@@ -136,7 +137,9 @@ def test_read_graph_normalises_both_formats(repo: Path, index: dict) -> None:
     assert process_edges[0]["relation"] == "responsible"
 
 
-def test_group_rejects_links_to_unknown_nodes(repo: Path, index: dict) -> None:
+def test_group_rejects_links_to_unknown_nodes(
+    repo: Path, index: dict[str, Any]
+) -> None:
     with pytest.raises(graph_index.GraphIndexError, match="not found"):
         graph_index.add_group(
             index,
@@ -151,7 +154,9 @@ def test_group_rejects_links_to_unknown_nodes(repo: Path, index: dict) -> None:
         )
 
 
-def test_build_view_prefixes_ids_and_adds_group_links(repo: Path, index: dict) -> None:
+def test_build_view_prefixes_ids_and_adds_group_links(
+    repo: Path, index: dict[str, Any]
+) -> None:
     graph_index.add_group(
         index,
         repo,
@@ -170,14 +175,16 @@ def test_build_view_prefixes_ids_and_adds_group_links(repo: Path, index: dict) -
 
 
 def test_export_refuses_views_over_node_limit(
-    repo: Path, index: dict, tmp_path: Path
+    repo: Path, index: dict[str, Any], tmp_path: Path
 ) -> None:
     view = graph_index.build_view(index, repo, ["code-main"], None)
     with pytest.raises(graph_index.GraphIndexError, match="node-limit"):
         graph_index.export_html(view, tmp_path / "out", node_limit=1)
 
 
-def test_query_process_artifact_matches_titles(repo: Path, index: dict) -> None:
+def test_query_process_artifact_matches_titles(
+    repo: Path, index: dict[str, Any]
+) -> None:
     answer = graph_index.query_artifact(
         repo, "process", index["artifacts"]["process"], "architecture review", 2000, 2
     )
@@ -216,7 +223,9 @@ def test_main_persists_index_at_repo_root(
     )
 
 
-def test_path_prefix_keeps_only_matching_code_nodes(repo: Path, index: dict) -> None:
+def test_path_prefix_keeps_only_matching_code_nodes(
+    repo: Path, index: dict[str, Any]
+) -> None:
     graph_index.add_artifact(
         index,
         "code-a",
@@ -230,7 +239,9 @@ def test_path_prefix_keeps_only_matching_code_nodes(repo: Path, index: dict) -> 
     assert edges == []
 
 
-def test_exclude_relations_drops_matching_edges(repo: Path, index: dict) -> None:
+def test_exclude_relations_drops_matching_edges(
+    repo: Path, index: dict[str, Any]
+) -> None:
     graph_index.add_artifact(
         index,
         "code-nocalls",
@@ -244,7 +255,7 @@ def test_exclude_relations_drops_matching_edges(repo: Path, index: dict) -> None
     assert edges == []
 
 
-def test_node_types_filter_process_instances(repo: Path, index: dict) -> None:
+def test_node_types_filter_process_instances(repo: Path, index: dict[str, Any]) -> None:
     graph_index.add_artifact(
         index,
         "process-roles",
@@ -258,7 +269,9 @@ def test_node_types_filter_process_instances(repo: Path, index: dict) -> None:
     assert edges == []
 
 
-def test_schema_view_collapses_to_types_with_counts(repo: Path, index: dict) -> None:
+def test_schema_view_collapses_to_types_with_counts(
+    repo: Path, index: dict[str, Any]
+) -> None:
     graph_index.add_artifact(
         index,
         "process-schema",
@@ -282,12 +295,14 @@ def test_schema_view_collapses_to_types_with_counts(repo: Path, index: dict) -> 
     ]
 
 
-def test_process_edges_are_declared_not_extracted(repo: Path, index: dict) -> None:
+def test_process_edges_are_declared_not_extracted(
+    repo: Path, index: dict[str, Any]
+) -> None:
     _, edges = graph_index.read_graph(repo, index["artifacts"]["process"])
     assert {edge["confidence"] for edge in edges} == {"DECLARED"}
 
 
-def test_build_view_keeps_edge_confidence(repo: Path, index: dict) -> None:
+def test_build_view_keeps_edge_confidence(repo: Path, index: dict[str, Any]) -> None:
     view = graph_index.build_view(index, repo, ["code-main"], None)
     assert {link["confidence"] for link in view["links"]} == {"EXTRACTED"}
 
@@ -342,7 +357,9 @@ def test_docs_views_export_with_expected_shape(tmp_path: Path) -> None:
             )
 
 
-def test_module_view_collapses_directories_with_counts(repo: Path, index: dict) -> None:
+def test_module_view_collapses_directories_with_counts(
+    repo: Path, index: dict[str, Any]
+) -> None:
     graph_index.add_artifact(
         index,
         "code-modules",
@@ -358,7 +375,9 @@ def test_module_view_collapses_directories_with_counts(repo: Path, index: dict) 
     assert edges == []
 
 
-def test_module_view_draws_edges_between_directories(repo: Path, index: dict) -> None:
+def test_module_view_draws_edges_between_directories(
+    repo: Path, index: dict[str, Any]
+) -> None:
     nodes = [
         {"id": "a", "source_file": "pkg/one/a.py"},
         {"id": "b", "source_file": "pkg/two/b.py"},

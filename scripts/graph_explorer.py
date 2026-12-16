@@ -39,7 +39,7 @@ REPO_GRAPHS = REPO_ROOT / ".score-local" / "repo-graphs"
 
 
 def repo_graph_entries() -> dict:
-    """Index entries for graphs fetched by fetch_repo_graphs.py, one folder per module."""
+    """Index entries for graphs fetched by fetch_repo_graphs.py, one folder each."""
     entries = {}
     if not REPO_GRAPHS.is_dir():
         return entries
@@ -104,8 +104,9 @@ COMMUNITY_LIMIT = 150
 VIEW_CACHE: dict[tuple[str, str], dict] = {}
 
 
-def build_views(nodes: list[dict], edges: list[dict],
-                threshold: int = SPLIT_THRESHOLD) -> dict[str, dict]:
+def build_views(
+    nodes: list[dict], edges: list[dict], threshold: int = SPLIT_THRESHOLD
+) -> dict[str, dict]:
     """Split a graph into folder views. Small graphs get one instances view (key '').
 
     Large graphs get an overview per folder: its sub-folders as nodes with
@@ -122,15 +123,20 @@ def build_views(nodes: list[dict], edges: list[dict],
         deeper = [n for n in members if len(n["source_file"].split("/")) > depth + 1]
         if len(members) <= threshold or not deeper:
             ids = {n["id"] for n in members}
-            views[path] = {"mode": "instances", "path": path, "nodes": members,
-                           "edges": [e for e in edges
-                                     if e["source"] in ids and e["target"] in ids]}
+            views[path] = {
+                "mode": "instances",
+                "path": path,
+                "nodes": members,
+                "edges": [
+                    e for e in edges if e["source"] in ids and e["target"] in ids
+                ],
+            }
             return
         groups: dict[str, list[dict]] = {}
         for n in members:
             parts = n["source_file"].split("/")
             if len(parts) > depth + 1:
-                child = "/".join(parts[:depth + 1])
+                child = "/".join(parts[: depth + 1])
             else:
                 child = f"{path}/(files)" if path else "(files)"
             groups.setdefault(child, []).append(n)
@@ -138,24 +144,38 @@ def build_views(nodes: list[dict], edges: list[dict],
         overview_nodes = []
         for child in sorted(groups):
             build(child, groups[child])
-            overview_nodes.append({
-                "id": child, "label": f"{child} ({len(groups[child])})",
-                "type": "module", "source_file": "", "community": child,
-                "expandable": True, "count": len(groups[child]),
-            })
+            overview_nodes.append(
+                {
+                    "id": child,
+                    "label": f"{child} ({len(groups[child])})",
+                    "type": "module",
+                    "source_file": "",
+                    "community": child,
+                    "expandable": True,
+                    "count": len(groups[child]),
+                }
+            )
         pairs: dict[tuple[str, str], int] = {}
         for e in edges:
             a, b = node_child.get(e["source"]), node_child.get(e["target"])
             if a and b and a != b:
                 pairs[(a, b)] = pairs.get((a, b), 0) + 1
         views[path] = {
-            "mode": "overview", "path": path, "nodes": overview_nodes,
-            "edges": [{"source": a, "target": b, "relation": f"depends x{c}"}
-                      for (a, b), c in sorted(pairs.items())],
+            "mode": "overview",
+            "path": path,
+            "nodes": overview_nodes,
+            "edges": [
+                {"source": a, "target": b, "relation": f"depends x{c}"}
+                for (a, b), c in sorted(pairs.items())
+            ],
         }
 
     build("", [n for n in nodes if n.get("source_file")])
     return views
+
+
+def label_for(key: str) -> str:
+    return "other communities" if key == "_other" else key
 
 
 def build_community_views(nodes: list[dict], edges: list[dict]) -> dict[str, dict]:
@@ -165,7 +185,7 @@ def build_community_views(nodes: list[dict], edges: list[dict]) -> dict[str, dic
         groups.setdefault(str(n.get("community") or "none"), []).append(n)
     if len(groups) > COMMUNITY_LIMIT:
         ranked = sorted(groups, key=lambda k: -len(groups[k]))
-        rest = [n for key in ranked[COMMUNITY_LIMIT - 1:] for n in groups.pop(key)]
+        rest = [n for key in ranked[COMMUNITY_LIMIT - 1 :] for n in groups.pop(key)]
         groups["_other"] = rest
     node_group = {str(n["id"]): key for key, members in groups.items() for n in members}
     views: dict[str, dict] = {}
@@ -173,24 +193,38 @@ def build_community_views(nodes: list[dict], edges: list[dict]) -> dict[str, dic
     for key in sorted(groups, key=lambda k: -len(groups[k])):
         members = groups[key]
         ids = {str(n["id"]) for n in members}
-        views[key] = {"mode": "instances", "path": key, "nodes": members,
-                      "edges": [e for e in edges
-                                if str(e["source"]) in ids and str(e["target"]) in ids]}
-        overview_nodes.append({
-            "id": key, "label": f"{'other communities' if key == '_other' else key} ({len(members)})",
-            "type": "community",
-            "source_file": "", "community": key, "expandable": True,
-            "count": len(members),
-        })
+        views[key] = {
+            "mode": "instances",
+            "path": key,
+            "nodes": members,
+            "edges": [
+                e for e in edges if str(e["source"]) in ids and str(e["target"]) in ids
+            ],
+        }
+        overview_nodes.append(
+            {
+                "id": key,
+                "label": f"{label_for(key)} ({len(members)})",
+                "type": "community",
+                "source_file": "",
+                "community": key,
+                "expandable": True,
+                "count": len(members),
+            }
+        )
     pairs: dict[tuple[str, str], int] = {}
     for e in edges:
         a, b = node_group.get(str(e["source"])), node_group.get(str(e["target"]))
         if a and b and a != b:
             pairs[(a, b)] = pairs.get((a, b), 0) + 1
     views[""] = {
-        "mode": "overview", "path": "", "nodes": overview_nodes,
-        "edges": [{"source": a, "target": b, "relation": f"depends x{c}"}
-                  for (a, b), c in sorted(pairs.items())],
+        "mode": "overview",
+        "path": "",
+        "nodes": overview_nodes,
+        "edges": [
+            {"source": a, "target": b, "relation": f"depends x{c}"}
+            for (a, b), c in sorted(pairs.items())
+        ],
     }
     return views
 
@@ -338,13 +372,11 @@ class ExplorerHandler(BaseHTTPRequestHandler):
         if nodes is None:
             return {"error": "unknown artifact", "nodes": [], "edges": []}
 
-        nodes_by_id = {n["id"]: n for n in nodes}
         label_by_id = {n["id"]: n.get("label", n["id"]) for n in nodes}
 
         # Seed on nodes whose label matches the query term.
         seeds = [
-            n["id"] for n in nodes
-            if term and term in str(n.get("label", "")).lower()
+            n["id"] for n in nodes if term and term in str(n.get("label", "")).lower()
         ]
         if not seeds:
             return {"seeds": [], "visited": [], "edges": []}
@@ -366,20 +398,21 @@ class ExplorerHandler(BaseHTTPRequestHandler):
                     if neighbor not in visited:
                         visited.add(neighbor)
                         nxt.append(neighbor)
-                        traversed.append({
-                            "from": node_id,
-                            "to": neighbor,
-                            "label": label_by_id.get(node_id, node_id),
-                        })
+                        traversed.append(
+                            {
+                                "from": node_id,
+                                "to": neighbor,
+                                "label": label_by_id.get(node_id, node_id),
+                            }
+                        )
             frontier = nxt
 
         return {
-            "seeds": [
-                {"id": i, "label": label_by_id.get(i, i)} for i in seeds
-            ],
+            "seeds": [{"id": i, "label": label_by_id.get(i, i)} for i in seeds],
             "visited": [
                 {"id": i, "label": label_by_id.get(i, i)}
-                for i in visited if i not in set(seeds)
+                for i in visited
+                if i not in set(seeds)
             ],
             "edges": traversed,
             "count": len(visited),
@@ -416,7 +449,8 @@ EXPLORER_HTML = """<!DOCTYPE html>
                 display:flex; gap:10px; align-items:center;
                 background:var(--panel); flex-wrap:wrap; }
   #filter-bar label { font-size:12px; color:var(--text2); }
-  #filter-bar button.toggle { font-size:12px; background:var(--panel); color:var(--text);
+  #filter-bar button.toggle {
+    font-size:12px; background:var(--panel); color:var(--text);
     border:1px solid #3a3a5e; border-radius:6px; padding:5px 9px; cursor:pointer; }
   #filter-bar button.toggle.active { background:#4e79a7; border-color:#4e79a7; }
   select, input[type=text] { background:var(--bg); color:var(--text);
@@ -456,7 +490,10 @@ EXPLORER_HTML = """<!DOCTYPE html>
     <label>Filter by community</label>
     <select id="community-filter"><option value="">All</option></select>
     <label>Group by</label>
-    <select id="group-select"><option value="folder">Folder</option><option value="community">Community</option></select>
+    <select id="group-select">
+      <option value="folder">Folder</option>
+      <option value="community">Community</option>
+    </select>
     <label>Type</label>
     <select id="type-filter"><option value="">All</option></select>
     <label>Search</label>
@@ -470,7 +507,8 @@ EXPLORER_HTML = """<!DOCTYPE html>
   </div>
   <div id="graph"></div>
   <div id="query-wrap">
-    <input type="text" id="query" placeholder="Query the graph (e.g. OverlayStore)..." />
+    <input type="text" id="query"
+      placeholder="Query the graph (e.g. OverlayStore)..." />
     <button id="query-btn">Query</button>
   </div>
   <div id="query-results"></div>
@@ -610,8 +648,11 @@ function computeProblems() {
       pairCounts[key] = (pairCounts[key] || 0) + 1;
     }
   });
-  duplicateCount = Object.values(pairCounts).reduce((sum, c) => sum + (c > 1 ? c - 1 : 0), 0);
-  isolatedIds = new Set(currentNodes.map(n => String(n.id)).filter(id => !connected.has(id)));
+  duplicateCount = Object.values(pairCounts)
+    .reduce((sum, c) => sum + (c > 1 ? c - 1 : 0), 0);
+  isolatedIds = new Set(
+    currentNodes.map(n => String(n.id)).filter(id => !connected.has(id))
+  );
   const cycles = findCycles(currentNodes.map(n => String(n.id)), currentEdges);
   cycleIds = cycles.inCycle;
   cycleCount = cycles.groups;
@@ -705,11 +746,13 @@ function renderGraph(filteredNodes, filteredEdges) {
   const edges = filteredEdges || currentEdges;
   const nodeSet = new Set(nodes.map(n => n.id));
   const seedIds = new Set(routeState ? routeState.seeds.map(s => s.id) : []);
-  const routeIds = new Set(routeState ? routeState.visited.map(v => v.id).concat([...seedIds]) : []);
+  const routeIds = new Set(routeState
+    ? routeState.visited.map(v => v.id).concat([...seedIds]) : []);
   const surfaced = new Set(learningState ? learningState.surfaced : []);
   const missing = new Set(learningState ? learningState.missing : []);
   const pairKey = (a, b) => [String(a), String(b)].sort().join("\\u0001");
-  const routeEdges = new Set(routeState ? routeState.edges.map(e => pairKey(e.from, e.to)) : []);
+  const routeEdges = new Set(routeState
+    ? routeState.edges.map(e => pairKey(e.from, e.to)) : []);
   const degree = {};
   edges.forEach(e => {
     degree[e.source] = (degree[e.source] || 0) + 1;
@@ -748,7 +791,10 @@ function renderGraph(filteredNodes, filteredEdges) {
     edges: new vis.DataSet(visEdges)
   }, {
     nodes: { shape: "dot", borderWidth: 0 },
-    edges: { color: { color: "#555", opacity: 0.4 }, font: { size: 9, color: "#999", strokeWidth: 0 } },
+    edges: {
+      color: { color: "#555", opacity: 0.4 },
+      font: { size: 9, color: "#999", strokeWidth: 0 }
+    },
     physics: { stabilization: { iterations: 150 } }
   });
   network.on("click", p => {
@@ -797,7 +843,8 @@ function applyFilters() {
   const problems = isolatedIds.size + " unconnected, " + selfLoopIds.size +
     " self-loops, " + cycleCount + " cycles, " + duplicateCount + " duplicate edges";
   const where = viewStack.length > 1 ? viewStack[viewStack.length - 1] + " · " : "";
-  statusEl.textContent = where + nodes.length + " nodes, " + edges.length + " edges · " + problems;
+  statusEl.textContent = where + nodes.length + " nodes, " +
+    edges.length + " edges · " + problems;
 }
 
 communityFilter.addEventListener("change", applyFilters);
@@ -850,7 +897,8 @@ function localQuery(term, depth) {
     const s = String(e.source), t2 = String(e.target);
     if (adj[s] && adj[t2]) { adj[s].push(t2); adj[t2].push(s); }
   });
-  const seeds = Object.keys(labels).filter(id => t && labels[id].toLowerCase().includes(t));
+  const seeds = Object.keys(labels)
+    .filter(id => t && labels[id].toLowerCase().includes(t));
   if (!seeds.length) return { seeds: [], visited: [], edges: [] };
   const visited = new Set(seeds);
   let frontier = seeds.slice();
@@ -927,10 +975,12 @@ fetchArtifacts();
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8765,
-                        help="Port to serve on (default 8765)")
-    parser.add_argument("--host", default="127.0.0.1",
-                        help="Bind address (default localhost only)")
+    parser.add_argument(
+        "--port", type=int, default=8765, help="Port to serve on (default 8765)"
+    )
+    parser.add_argument(
+        "--host", default="127.0.0.1", help="Bind address (default localhost only)"
+    )
     args = parser.parse_args()
 
     server = ThreadingHTTPServer((args.host, args.port), ExplorerHandler)
