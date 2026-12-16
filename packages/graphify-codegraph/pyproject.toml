@@ -17,9 +17,10 @@ dependencies = ["graphifyy[mcp]==0.9.124"]
 
 [project.scripts]
 graphify-codegraph = "serve:main"
+graph-index = "graph_index:main"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["src/serve.py", "src/graph_cache.py"]
+only-include = ["src/serve.py", "src/graph_cache.py", "src/graph_index.py"]
 sources = ["src"]
 
 [dependency-groups]

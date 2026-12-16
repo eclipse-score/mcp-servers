@@ -141,12 +141,38 @@ if graph:
     data = json.loads(graph.read_text())
 ```
 
+## Selecting Between Graphs
+
+Each source stays its own graph: one code graph per repository, the process
+graph, and the requirements graph. `graph-index` registers them in
+`.score-local/graph_index.json`, groups them, and queries or exports a selection.
+Nothing is merged unless you export a view. The examples use `graph-index`
+(installed with the package); without installing, run
+`python src/graph_index.py` instead.
+
+```bash
+graph-index add code-main --kind code --repository mcp-servers --path graphify-out/graph.json
+graph-index add process --kind process --repository eclipse-score/process_description \
+  --path packages/metamodel-flow/model/process_graph.json
+graph-index group metamodel --member process
+graph-index list
+graph-index query "architecture review" --kind process
+graph-index query "AgentContext" --repo mcp-servers --budget 1500
+graph-index export --group metamodel --out .score-local/views/metamodel
+```
+
+- `--kind {code,process,requirements}`, `--repo NAME`, `--id ARTIFACT` (repeatable), and `--group NAME` select artifacts. Selectors combine.
+- `query` runs `graphify query` for code artifacts and matches titles for process and requirements artifacts.
+- `export` writes one `graph.html` with node ids prefixed by artifact. Use `--node-limit` to cap the size.
+- `group --link SOURCE RELATION TARGET` adds an explicit cross-artifact edge; endpoints are `ARTIFACT::NODE` and must exist.
+
 ## Files in This Package
 
 - [README.md](README.md) — This file
 - [apm.yml](apm.yml) — Package metadata, dependencies
 - [mcp.yml](mcp.yml) — MCP server configuration
 - [src/serve.py](src/serve.py) — MCP server launcher
+- [src/graph_index.py](src/graph_index.py) — Artifact index, selectors, and per-view export
 - [.apm/instructions/](.apm/instructions/) — How to use graphs in projects
 - [.apm/skills/](.apm/skills/) — VSCode workflow integrations
 
