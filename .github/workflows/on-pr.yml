@@ -46,4 +46,5 @@ jobs:
       - name: Model gate
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
+          REQUIRE_GRAPHIFY: '1'
         run: scripts/model_gate.sh

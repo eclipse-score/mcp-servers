@@ -120,6 +120,8 @@ jobs:
         id: gate
         if: steps.changes.outputs.changed == 'true'
         continue-on-error: true
+        env:
+          REQUIRE_GRAPHIFY: '1'
         run: scripts/model_gate.sh
 
       - name: Commit and push refresh branch

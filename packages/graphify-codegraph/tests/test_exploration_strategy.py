@@ -27,10 +27,8 @@ from pathlib import Path
 import pytest
 
 GRAPHIFY = shutil.which("graphify")
-if GRAPHIFY is None and os.environ.get("CI"):
-    raise RuntimeError(
-        "graphify CLI must be installed in CI to run the exploration tests"
-    )
+if GRAPHIFY is None and os.environ.get("REQUIRE_GRAPHIFY"):
+    raise RuntimeError("REQUIRE_GRAPHIFY is set but the graphify CLI is not installed")
 pytestmark = pytest.mark.skipif(GRAPHIFY is None, reason="graphify CLI not installed")
 
 NODES = [
