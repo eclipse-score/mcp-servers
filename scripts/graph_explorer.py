@@ -581,6 +581,8 @@ async function fetchArtifacts() {
       sidebar.appendChild(div);
     });
   });
+  const first = sidebar.querySelector(".artifact");
+  if (first) first.click();
 }
 
 function escapeHtml(s) {
@@ -823,13 +825,15 @@ function renderGraph(filteredNodes, filteredEdges) {
     nodes: { shape: "dot", borderWidth: 0 },
     edges: {
       color: { color: "#555", opacity: 0.4 },
-      font: { size: 9, color: "#999", strokeWidth: 0 }
+      font: { size: 9, color: "#999", strokeWidth: 0 },
+      smooth: visEdges.length > 1000 ? false : { enabled: true, type: "continuous" }
     },
     physics: { stabilization: { iterations: 150 } }
   });
   if (visNodes.length > 0) {
     showLoading("Laying out " + visNodes.length + " nodes…");
     network.once("stabilized", hideLoading);
+    setTimeout(hideLoading, 4000);
   } else {
     hideLoading();
   }
