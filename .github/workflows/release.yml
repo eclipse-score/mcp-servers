@@ -64,7 +64,7 @@ jobs:
           uv lock
           uv sync --locked
           uv tool install 'graphifyy[mcp]==0.9.124'
-          REQUIRE_GRAPHIFY=1 uv run --locked pytest
+          uv run --locked pytest
       - name: Create tag-only metadata commit
         if: steps.version.outputs.sha == ''
         env:

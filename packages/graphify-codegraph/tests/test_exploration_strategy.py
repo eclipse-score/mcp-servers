@@ -18,7 +18,6 @@ nodes come back. Output size is checked separately, against the token budget.
 """
 
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -26,10 +25,18 @@ from pathlib import Path
 
 import pytest
 
-GRAPHIFY = shutil.which("graphify")
-if GRAPHIFY is None and os.environ.get("REQUIRE_GRAPHIFY"):
-    raise RuntimeError("REQUIRE_GRAPHIFY is set but the graphify CLI is not installed")
-pytestmark = pytest.mark.skipif(GRAPHIFY is None, reason="graphify CLI not installed")
+GRAPHIFY_VERSION = "0.9.124"
+
+
+def graphify_command() -> list[str]:
+    """Run the pinned graphify CLI from PATH, or through uvx when it is absent."""
+    installed = shutil.which("graphify")
+    if installed:
+        return [installed]
+    return ["uvx", "--from", f"graphifyy[mcp]=={GRAPHIFY_VERSION}", "graphify"]
+
+
+GRAPHIFY = graphify_command()
 
 NODES = [
     {
@@ -116,7 +123,7 @@ def graph(tmp_path: Path) -> Path:
 
 def query(graph: Path, question: str, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(GRAPHIFY), "query", question, "--graph", str(graph), *args],
+        [*GRAPHIFY, "query", question, "--graph", str(graph), *args],
         capture_output=True,
         text=True,
         check=False,

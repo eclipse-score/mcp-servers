@@ -488,14 +488,14 @@ def build_view(
 
 
 def export_html(view: dict[str, Any], out_dir: Path, node_limit: int) -> Path:
-    graphify = shutil.which("graphify")
-    if graphify is None:
-        raise GraphIndexError("graphify CLI not found on PATH")
     if len(view["nodes"]) > node_limit:
         raise GraphIndexError(
             f"{len(view['nodes'])} nodes exceeds --node-limit {node_limit}; "
             "narrow the selection"
         )
+    graphify = shutil.which("graphify")
+    if graphify is None:
+        raise GraphIndexError("graphify CLI not found on PATH")
     out_dir.mkdir(parents=True, exist_ok=True)
     graph_file = out_dir / "graph.json"
     graph_file.write_text(json.dumps(view), encoding="utf-8")
