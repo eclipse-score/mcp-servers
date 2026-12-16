@@ -832,7 +832,7 @@ function renderGraph(filteredNodes, filteredEdges) {
   });
   if (visNodes.length > 0) {
     showLoading("Laying out " + visNodes.length + " nodes…");
-    network.once("stabilized", hideLoading);
+    network.once("stabilizationIterationsDone", hideLoading);
     setTimeout(hideLoading, 4000);
   } else {
     hideLoading();
