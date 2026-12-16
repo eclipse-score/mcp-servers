@@ -435,7 +435,14 @@ EXPLORER_HTML = """<!DOCTYPE html>
   #sidebar { width:300px; background:var(--panel);
              border-right:1px solid var(--border); overflow-y:auto;
              padding:14px; flex-shrink:0; }
-  #main { flex:1; display:flex; flex-direction:column; }
+  #main { flex:1; display:flex; flex-direction:column; position:relative; }
+  #loading { position:absolute; inset:0; display:none; align-items:center;
+    justify-content:center; gap:10px; background:rgba(15,15,26,0.7);
+    color:var(--text); font-size:13px; z-index:10; }
+  .spinner { width:22px; height:22px; border:3px solid #3a3a5e;
+    border-top-color:#4e79a7; border-radius:50%;
+    animation:spin 0.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
   h1 { font-size:16px; margin-bottom:4px; }
   h2 { font-size:11px; text-transform:uppercase; letter-spacing:0.06em;
        color:var(--text2); margin:14px 0 6px; }
@@ -505,6 +512,7 @@ EXPLORER_HTML = """<!DOCTYPE html>
     <span id="learning-status" style="font-size:12px;color:var(--text2);"></span>
     <span id="status" style="font-size:12px;color:var(--text2);"></span>
   </div>
+  <div id="loading"><div class="spinner"></div><span id="loading-text"></span></div>
   <div id="graph"></div>
   <div id="query-wrap">
     <input type="text" id="query"
@@ -608,10 +616,32 @@ function viewUrl(path) {
     "&path=" + encodeURIComponent(path);
 }
 
+const loadingEl = document.getElementById("loading");
+const loadingText = document.getElementById("loading-text");
+
+function showLoading(text) {
+  loadingText.textContent = text;
+  loadingEl.style.display = "flex";
+}
+
+function hideLoading() {
+  loadingEl.style.display = "none";
+}
+
 async function loadView(path, push) {
-  statusEl.textContent = "Loading " + (path || currentArtifact) + "...";
-  const res = await fetch(viewUrl(path));
+  const label = path || currentArtifact;
+  statusEl.textContent = "Loading " + label + "...";
+  showLoading("Loading " + label + "…");
+  let res;
+  try {
+    res = await fetch(viewUrl(path));
+  } catch (err) {
+    hideLoading();
+    statusEl.textContent = "Error loading " + label;
+    return;
+  }
   if (!res.ok) {
+    hideLoading();
     const err = await res.json().catch(() => ({}));
     statusEl.textContent = err.error || ("Error loading " + path);
     return;
@@ -797,6 +827,12 @@ function renderGraph(filteredNodes, filteredEdges) {
     },
     physics: { stabilization: { iterations: 150 } }
   });
+  if (visNodes.length > 0) {
+    showLoading("Laying out " + visNodes.length + " nodes…");
+    network.once("stabilized", hideLoading);
+  } else {
+    hideLoading();
+  }
   network.on("click", p => {
     if (p.nodes.length) {
       const id = p.nodes[0];
