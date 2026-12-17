@@ -29,6 +29,7 @@ from context_discipline_mcp import (
 from context_merge import MergedGraph
 from context_overlay import OverlayNode, OverlayStore, Provenance
 from context_policy import Policy
+from context_sessions import RetrievalRecord
 
 
 def _cached_graph_path(tmp_path: Path) -> Path:
@@ -351,13 +352,113 @@ def test_query_graph_reports_missing_graph_setup(tmp_path: Path) -> None:
 
     assert result == {
         "query": "Show me the repository",
+        "total_matches": 0,
         "matches": [],
+        "truncated": False,
+        "neighbors": [],
+        "neighbors_truncated": False,
         "setup": {
             "ok": False,
             "graph_path": str(_cached_graph_path(tmp_path)),
             "next": "Call setup_graphify with install_graphify=true.",
         },
     }
+
+
+def test_query_graph_caps_matches_and_hints_how_to_narrow(tmp_path: Path) -> None:
+    graph_path = tmp_path / "graphify-out" / "graph.json"
+    graph_path.parent.mkdir()
+    graph_path.write_text(
+        json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": f"tst_item__item_{i:03d}",
+                        "label": f"Item {i}",
+                        "type": "tst_item",
+                    }
+                    for i in range(30)
+                ],
+                "links": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    manager = ContextDisciplineMCP(str(tmp_path))
+
+    result = manager.query_graph("tst_item", limit=5)
+
+    assert result["total_matches"] == 30
+    assert len(result["matches"]) == 5
+    assert result["truncated"] is True
+    assert "Narrow the query" in result["hint"]
+    assert result["neighbors"] == []
+
+
+def test_query_graph_does_not_match_its_own_retrieval_records(tmp_path: Path) -> None:
+    graph_path = tmp_path / "graphify-out" / "graph.json"
+    graph_path.parent.mkdir()
+    graph_path.write_text(
+        json.dumps(
+            {"nodes": [{"id": "tst_echo__node", "label": "Echo", "type": "tst_echo"}]}
+        ),
+        encoding="utf-8",
+    )
+    manager = ContextDisciplineMCP(str(tmp_path))
+
+    first = manager.query_graph("tst_echo")
+    manager.session_log.append(
+        RetrievalRecord(
+            session_id="s1",
+            task_id="",
+            query="tst_echo",
+            returned_nodes=["tst_echo__node"],
+        )
+    )
+    second = manager.query_graph("tst_echo")
+
+    assert first["total_matches"] == 1
+    assert second["total_matches"] == 1
+
+
+def test_query_graph_lists_neighbors_of_specific_match_by_relation(
+    tmp_path: Path,
+) -> None:
+    graph_path = tmp_path / "graphify-out" / "graph.json"
+    graph_path.parent.mkdir()
+    graph_path.write_text(
+        json.dumps(
+            {
+                "nodes": [
+                    {"id": "tst_review", "label": "Review", "type": "tst_review_type"},
+                    {"id": "tst_req__a", "label": "Req A", "type": "tst_item"},
+                    {"id": "tst_req__b", "label": "Req B", "type": "tst_item"},
+                ],
+                "links": [
+                    {
+                        "source": "tst_review",
+                        "target": "tst_req__a",
+                        "relation": "complies",
+                    },
+                    {
+                        "source": "tst_review",
+                        "target": "tst_req__b",
+                        "relation": "satisfies",
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    manager = ContextDisciplineMCP(str(tmp_path))
+
+    everything = manager.query_graph("tst_review")
+    complies = manager.query_graph("tst_review", relation="complies")
+
+    assert everything["total_matches"] == 1
+    assert {n["relation"] for n in everything["neighbors"]} == {"complies", "satisfies"}
+    assert [n["to"] for n in complies["neighbors"]] == ["tst_req__a"]
+    assert "hint" not in complies
 
 
 def test_query_graph_keeps_provenance_out_of_term_matching(tmp_path: Path) -> None:

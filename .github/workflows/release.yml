@@ -63,6 +63,7 @@ jobs:
         run: |
           uv lock
           uv sync --locked
+          uv tool install 'graphifyy[mcp]==0.9.124'
           uv run --locked pytest
       - name: Create tag-only metadata commit
         if: steps.version.outputs.sha == ''
@@ -99,7 +100,7 @@ jobs:
             --target vscode --trust-transitive-mcp
           apm install sdlc-harness@eclipse-score-apm-marketplace \
             --target vscode --trust-transitive-mcp
-          uv tool install 'graphifyy[mcp]==0.9.97'
+          uv tool install 'graphifyy[mcp]==0.9.124'
           python3 "$GITHUB_WORKSPACE/scripts/check_remote_mcp.py"
 
   features:

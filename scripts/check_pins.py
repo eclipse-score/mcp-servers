@@ -201,18 +201,15 @@ def fix_graphify_pins(pin: str, root: Path = ROOT) -> list[str]:
         except UnicodeDecodeError:
             continue
 
-        new_text = text
-        for match in GRAPHIFY_RE.finditer(text):
-            if is_install_spec(text, match) and match.group(2) != f"=={pin}":
-                # Replace the version in this install spec
-                start, end = (
-                    match.span(2) if match.group(2) else (match.end(), match.end())
-                )
-                new_text = (
-                    new_text[: match.start()]
-                    + f"graphifyy{match.group(1) or ''}=={pin}"
-                    + new_text[end:]
-                )
+        def repin(match: re.Match[str], line: str) -> str:
+            if is_install_spec(line, match) and match.group(2) != f"=={pin}":
+                return f"graphifyy{match.group(1) or ''}=={pin}"
+            return match.group(0)
+
+        new_text = "\n".join(
+            GRAPHIFY_RE.sub(lambda m, line=line: repin(m, line), line)
+            for line in text.split("\n")
+        )
 
         if new_text != text:
             path.write_text(new_text, encoding="utf-8")

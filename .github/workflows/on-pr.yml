@@ -41,6 +41,8 @@ jobs:
           enable-cache: true
       # The model gate runs all checks shared with the refresh workflow, plus
       # PR-context-only checks (the release dry run and the overlay delta budget).
+      - name: Install graphify
+        run: uv tool install 'graphifyy[mcp]==0.9.124'
       - name: Model gate
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}

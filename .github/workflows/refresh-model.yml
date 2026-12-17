@@ -112,6 +112,10 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Install graphify
+        if: steps.changes.outputs.changed == 'true'
+        run: uv tool install 'graphifyy[mcp]==0.9.124'
+
       - name: Gate regenerated model
         id: gate
         if: steps.changes.outputs.changed == 'true'

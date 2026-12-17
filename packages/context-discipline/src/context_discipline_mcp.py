@@ -54,6 +54,11 @@ from context_sources import code_graph_path, load_process_graph
 from context_taskclass import Detection, detect_task_class, process_facts
 from requirements_lookup import RequirementsIndex, resolve_requirements
 
+QUERY_MATCH_LIMIT = 20
+QUERY_MATCH_LIMIT_MAX = 50
+QUERY_NEIGHBOR_TRIGGER = 3
+QUERY_NEIGHBOR_LIMIT = 40
+
 
 @dataclass
 class WorkingMemoryEntry:
@@ -447,16 +452,27 @@ class ContextDisciplineMCP:
             "next": "Call setup_graphify with install_graphify=true.",
         }
 
-    def query_graph(self, query: str) -> dict[str, Any]:
+    def query_graph(
+        self, query: str, relation: str = "", limit: int = QUERY_MATCH_LIMIT
+    ) -> dict[str, Any]:
         """
-        Query the generated local Graphify code graph.
+        Query the merged code, process and collaboration graph by term.
+
+        Matches are capped at ``limit``. When the query matches at most
+        ``QUERY_NEIGHBOR_TRIGGER`` nodes, their direct neighbors are listed
+        (optionally only edges with ``relation``), so a specific node id gives
+        one hop of context instead of a flat list.
 
         Args:
-            query: Natural language query (e.g., "all functions in auth.py")
+            query: Space-separated terms; every term must occur in the node id,
+                label or type (e.g., "gd_chklst" or "std_req SWE-2").
+            relation: Optional edge relation to filter neighbors by (e.g., "complies").
+            limit: Maximum number of matches returned (1 to QUERY_MATCH_LIMIT_MAX).
 
         Returns:
-            Query matches and graph setup status.
+            Matches, neighbors when the match set is small, and graph setup status.
         """
+        limit = max(1, min(limit, QUERY_MATCH_LIMIT_MAX))
         graph = MergedGraph.build(self.repo_path)
         terms = [term.lower() for term in query.split() if term.strip()]
         nodes = tuple(graph.nodes.values())
@@ -474,16 +490,52 @@ class ContextDisciplineMCP:
             )
             for node in nodes
         ]
-        matched_nodes = [
-            asdict(node)
-            for node, serialized in serialized_nodes
-            if all(term in serialized for term in terms)
-        ]
-        result = {
+        all_matches = sorted(
+            (
+                node
+                for node, serialized in serialized_nodes
+                if node.type != "retrieval"
+                and all(term in serialized for term in terms)
+            ),
+            key=lambda node: node.id,
+        )
+        matched_nodes = [asdict(node) for node in all_matches[:limit]]
+        neighbors: list[dict[str, str]] = []
+        if 0 < len(all_matches) <= QUERY_NEIGHBOR_TRIGGER:
+            matched_ids = {node.id for node in all_matches}
+            for edge in graph.edges.values():
+                if relation and edge.relation != relation:
+                    continue
+                if edge.source in matched_ids or edge.target in matched_ids:
+                    other = edge.target if edge.source in matched_ids else edge.source
+                    neighbors.append(
+                        {
+                            "from": edge.source,
+                            "relation": edge.relation,
+                            "to": edge.target,
+                            "label": graph.nodes[other].label
+                            if other in graph.nodes
+                            else other,
+                        }
+                    )
+            neighbors.sort(
+                key=lambda item: (item["from"], item["relation"], item["to"])
+            )
+        truncated_neighbors = len(neighbors) > QUERY_NEIGHBOR_LIMIT
+        result: dict[str, Any] = {
             "query": query,
+            "total_matches": len(all_matches),
             "matches": matched_nodes,
+            "truncated": len(all_matches) > len(matched_nodes),
+            "neighbors": neighbors[:QUERY_NEIGHBOR_LIMIT],
+            "neighbors_truncated": truncated_neighbors,
             "setup": self._graph_setup_status(),
         }
+        if result["truncated"]:
+            result["hint"] = (
+                "Narrow the query: add a node id or a second term, or raise limit "
+                f"(max {QUERY_MATCH_LIMIT_MAX})."
+            )
         finding = json.dumps(result, sort_keys=True)
         self.session_log.append(
             RetrievalRecord(
@@ -745,10 +797,24 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "query_graph",
-        "description": "Query the generated Graphify code graph.",
+        "description": (
+            "Query the merged code, process and collaboration graph by terms. "
+            "Matches are capped; a specific match also lists its direct neighbors."
+        ),
         "inputSchema": {
             "type": "object",
-            "properties": {"query": {"type": "string"}},
+            "properties": {
+                "query": {"type": "string"},
+                "relation": {
+                    "type": "string",
+                    "description": "Only list neighbors over this edge relation.",
+                },
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": QUERY_MATCH_LIMIT_MAX,
+                },
+            },
             "required": ["query"],
         },
     },

@@ -50,7 +50,7 @@ the setup command automatically.
 As a manual fallback, install and run the external tool directly:
 
 ```bash
-uv tool install 'graphifyy[mcp]==0.9.97'
+uv tool install 'graphifyy[mcp]==0.9.124'
 cd /path/to/repo
 graphify extract /path/to/repo --code-only --out /absolute/user-cache/repo
 ```
@@ -68,6 +68,23 @@ Keep setup and regeneration enabled; place generated output in the user cache ra
 ## Runtime (Agent Usage)
 
 Once the graph exists, treat your repository as a queryable knowledge graph. Query the graph structure before loading individual files.
+
+### Exploration strategy
+
+Start narrow and widen only when needed. A compact answer is more useful than the whole neighborhood.
+
+1. **Pick a subsystem.** Use the folder that owns the task (for example `score/mw/com`), not the whole repository.
+2. **Start from a known node.** Prefer `--seed <path>::<Symbol>` over plain words. A plain word that matches several nodes exits with code `3` and lists the candidates; retry with one of those paths.
+3. **Start shallow.** Use `--depth 1` first. The default depth 2 can return dozens of nodes and roughly 4000 tokens. Keep the default budget (2000 tokens) and widen only when the answer is missing.
+4. **Narrow by edge type only when the question matches it.** `--context call` answers "who calls this". `--context parameter_type`, `generic_arg` or `return_type` answer "where is this type used". A context that does not match the question can return almost nothing, so check the result before concluding that there is no relation.
+5. **Check the confidence.** `EXTRACTED` edges were read from source; `INFERRED` edges come from resolution and need confirmation in the source.
+
+In graphs built by the nightly and publish pipelines, external standard-library and third-party types are removed (`scripts/prepare_graph.py`). Their absence does not mean a dependency is missing. Locally extracted graphs still contain them.
+
+```bash
+graphify query "subscription" --seed score/mw/com/rust/score_com_concept/concept.rs::Subscription --depth 1
+graphify query "subscription" --seed score/mw/com/rust/score_com_concept/concept.rs::Subscription --context call
+```
 
 ## Decision Flow
 
