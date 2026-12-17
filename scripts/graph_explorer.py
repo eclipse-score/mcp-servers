@@ -625,12 +625,12 @@ async function selectArtifact(artifactId, el) {
   currentArtifact = artifactId;
   routeState = null;
   viewStack = [];
+  // Each graph starts in the grouping that fits it, so switching back to a
+  // code graph never keeps the community view of a process graph.
   const noFiles = artifactKinds[artifactId] === "process";
   groupSelect.querySelector('option[value="folder"]').disabled = noFiles;
-  if (noFiles) {
-    groupMode = "community";
-    groupSelect.value = "community";
-  }
+  groupMode = noFiles ? "community" : "folder";
+  groupSelect.value = groupMode;
   await loadView("", true);
 }
 
