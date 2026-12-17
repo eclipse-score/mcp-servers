@@ -1,0 +1,1 @@
+{"mode": "instances", "path": "Community 128", "nodes": [{"id": "pkg_score_sdlc_harness", "label": "score-sdlc-harness", "type": "code", "source_file": "packages/sdlc-harness/pyproject.toml", "community": "Community 128"}], "edges": []}

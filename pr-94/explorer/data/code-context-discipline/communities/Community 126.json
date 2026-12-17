@@ -1,0 +1,1 @@
+{"mode": "instances", "path": "Community 126", "nodes": [{"id": "pkg_score_context_discipline", "label": "score-context-discipline", "type": "code", "source_file": "packages/context-discipline/pyproject.toml", "community": "Community 126"}], "edges": []}

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Graph Explorer</title>
+<script src="vendor/vis-network.min.js"></script>
+<style>
+  :root { --bg:#0f0f1a; --panel:#1a1a2e; --border:#2a2a4e;
+          --text:#e0e0e0; --text2:#aaa; --accent:#4e79a7; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+         display:flex; height:100vh; overflow:hidden; }
+  #sidebar { width:300px; background:var(--panel);
+             border-right:1px solid var(--border); overflow-y:auto;
+             padding:14px; flex-shrink:0; }
+  #main { flex:1; display:flex; flex-direction:column; position:relative; }
+  #loading { position:absolute; inset:0; display:none; align-items:center;
+    justify-content:center; gap:10px; background:rgba(15,15,26,0.7);
+    color:var(--text); font-size:13px; z-index:10; }
+  .spinner { width:22px; height:22px; border:3px solid #3a3a5e;
+    border-top-color:#4e79a7; border-radius:50%;
+    animation:spin 0.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  h1 { font-size:16px; margin-bottom:4px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:0.06em;
+       color:var(--text); margin:18px 0 8px; font-weight:600; }
+  .analysis label { display:flex; gap:6px; align-items:center; margin:6px 0;
+    font-size:12px; color:var(--text2); }
+  .analysis button.toggle { display:block; width:100%; text-align:left;
+    margin:6px 0; font-size:12px; background:var(--panel); color:var(--text);
+    border:1px solid #3a3a5e; border-radius:6px; padding:6px 9px; cursor:pointer; }
+  .analysis button.toggle.active { background:#4e79a7; border-color:#4e79a7; }
+  #legend { position:absolute; right:14px; bottom:76px; z-index:5;
+    background:rgba(26,26,46,0.92); border:1px solid var(--border);
+    border-radius:6px; padding:10px 12px; font-size:11px; color:var(--text2);
+    max-width:260px; line-height:1.6; }
+  #legend b { color:var(--text); display:block; margin-bottom:4px; }
+  #legend .swatch { display:inline-block; width:10px; height:10px;
+    border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .artifact { padding:7px 9px; margin:4px 0; border-radius:5px;
+              cursor:pointer; font-size:12px; background:#22223a;
+              border-left:3px solid var(--accent); }
+  .artifact:hover { filter:brightness(1.3); }
+  .artifact.active { background:#2a3a5a; border-left-color:#7fb3ff; }
+  .artifact .kind { color:var(--text2); font-size:11px; }
+  #filter-bar { padding:10px 14px; border-bottom:1px solid var(--border);
+                display:flex; gap:10px; align-items:center;
+                background:var(--panel); flex-wrap:wrap; }
+  #filter-bar label { font-size:12px; color:var(--text2); }
+  #filter-bar button.toggle {
+    font-size:12px; background:var(--panel); color:var(--text);
+    border:1px solid #3a3a5e; border-radius:6px; padding:5px 9px; cursor:pointer; }
+  #filter-bar button.toggle.active { background:#4e79a7; border-color:#4e79a7; }
+  select, input[type=text] { background:var(--bg); color:var(--text);
+    border:1px solid #3a3a5e; padding:6px 9px; border-radius:6px;
+    font-size:13px; outline:none; }
+  select:focus, input[type=text]:focus { border-color:var(--accent); }
+  /* min-height:0 breaks the ResizeObserver feedback loop: without it,
+     #graph's content-derived minimum height grows with the canvas,
+     which grows #graph, retriggering vis-network's resize observer. */
+  #graph { flex:1; min-height:0; overflow:hidden; }
+  #query-wrap { padding:10px 14px; border-top:1px solid var(--border);
+                background:var(--panel); display:flex; gap:8px; }
+  #query { flex:1; }
+  button { background:var(--accent); color:#fff; border:0;
+           padding:7px 14px; border-radius:6px; cursor:pointer;
+           font-size:13px; }
+  button:hover { filter:brightness(1.15); }
+  #query-results { max-height:150px; overflow-y:auto; padding:0 14px 10px;
+                   font-size:12px; color:var(--text2); display:none; }
+  .hit { padding:2px 6px; cursor:pointer; border-radius:4px; }
+  .hit:hover { background:var(--border); }
+  #info { position:absolute; bottom:70px; left:314px; max-width:320px;
+          background:#22223a; border-radius:6px; padding:9px;
+          font-size:12px; display:none; z-index:10; }
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <h1>Graph Explorer</h1>
+  <div style="font-size:12px;color:var(--text2);margin-bottom:8px;">
+    Pick a graph artifact to explore
+  </div>
+  <div id="artifact-list"></div>
+  <div class="analysis">
+    <h2>Analysis</h2>
+    <button id="unconnected-btn" class="toggle">Only unconnected nodes</button>
+    <button id="problems-btn" class="toggle">Highlight problems</button>
+    <label><input type="checkbox" id="learning-toggle" /> Local learning</label>
+    <span id="learning-status" style="font-size:12px;color:var(--text2);"></span>
+  </div>
+</div>
+<div id="main">
+  <div id="filter-bar">
+    <label>Filter by community</label>
+    <select id="community-filter"><option value="">All</option></select>
+    <label>Group by</label>
+    <select id="group-select">
+      <option value="folder">Folder</option>
+      <option value="community">Community</option>
+    </select>
+    <label>Type</label>
+    <select id="type-filter"><option value="">All</option></select>
+    <label>Search</label>
+    <input type="text" id="node-search" placeholder="node label..." />
+    <button id="back-btn" class="toggle" style="display:none">Back</button>
+    <span id="status" style="font-size:12px;color:var(--text2);"></span>
+  </div>
+  <div id="loading"><div class="spinner"></div><span id="loading-text"></span></div>
+  <div id="graph"></div>
+  <div id="legend">
+    <b>Legend</b>
+    <span class="swatch" style="background:#ffd166"></span>Search match (start)<br>
+    <span class="swatch" style="background:#06d6a0"></span>Route from search<br>
+    <span class="swatch" style="background:#ff6b6b"></span>unconnected<br>
+    <span class="swatch" style="background:#c77dff"></span>self-loop<br>
+    <span class="swatch" style="background:#f28e2b"></span>cycle<br>
+    <span class="swatch" style="background:#59a14f"></span>learning: found<br>
+    <span class="swatch" style="background:#e15759"></span>learning: missing<br>
+    Other colours: community or folder.<br>
+    Click a folder or community to open it. Size = number of connections.
+  </div>
+  <div id="query-wrap">
+    <input type="text" id="query"
+      placeholder="Query the graph (e.g. OverlayStore)..." />
+    <button id="query-btn">Query</button>
+  </div>
+  <div id="query-results"></div>
+  <div id="info"></div>
+</div>
+<script>
+let network = null;
+let currentNodes = [];
+let currentEdges = [];
+let currentArtifact = null;
+let routeState = null;
+let learningState = null;
+const STATIC_MODE = true;
+let viewStack = [];
+let groupMode = "folder";
+const artifactKinds = {};
+const backBtn = document.getElementById("back-btn");
+const groupSelect = document.getElementById("group-select");
+groupSelect.addEventListener("change", () => {
+  groupMode = groupSelect.value;
+  if (currentArtifact) {
+    viewStack = [];
+    loadView("", true);
+  }
+});
+let isolatedIds = new Set();
+let selfLoopIds = new Set();
+let cycleIds = new Set();
+let cycleCount = 0;
+let duplicateCount = 0;
+let onlyUnconnected = false;
+let highlightProblems = false;
+
+const sidebar = document.getElementById("artifact-list");
+const graphDiv = document.getElementById("graph");
+const communityFilter = document.getElementById("community-filter");
+const typeFilter = document.getElementById("type-filter");
+const nodeSearch = document.getElementById("node-search");
+const statusEl = document.getElementById("status");
+const infoEl = document.getElementById("info");
+
+async function fetchArtifacts() {
+  const res = await fetch(STATIC_MODE ? "data/artifacts.json" : "/api/artifacts");
+  const arts = await res.json();
+  arts.forEach(a => { artifactKinds[a.id] = a.kind; });
+  sidebar.innerHTML = "";
+  const groups = {};
+  arts.forEach(a => {
+    (groups[a.category] = groups[a.category] || []).push(a);
+  });
+  Object.keys(groups).sort().forEach(category => {
+    const heading = document.createElement("h2");
+    heading.textContent = category + " (" + groups[category].length + ")";
+    sidebar.appendChild(heading);
+    groups[category].forEach(a => {
+      const div = document.createElement("div");
+      div.className = "artifact";
+      div.innerHTML = "<b>" + escapeHtml(a.id) + "</b><br>" +
+        "<span class='kind'>" + (a.kind || "") + " · " +
+        (a.repository || "") + "</span>";
+      div.addEventListener("click", () => selectArtifact(a.id, div));
+      sidebar.appendChild(div);
+    });
+  });
+  const first = sidebar.querySelector(".artifact");
+  if (first) first.click();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function selectArtifact(artifactId, el) {
+  document.querySelectorAll(".artifact").forEach(x => x.classList.remove("active"));
+  if (el) el.classList.add("active");
+  currentArtifact = artifactId;
+  routeState = null;
+  viewStack = [];
+  // Each graph starts in the grouping that fits it, so switching back to a
+  // code graph never keeps the community view of a process graph.
+  const noFiles = artifactKinds[artifactId] === "process";
+  groupSelect.querySelector('option[value="folder"]').disabled = noFiles;
+  groupMode = noFiles ? "community" : "folder";
+  groupSelect.value = groupMode;
+  await loadView("", true);
+}
+
+function viewUrl(path) {
+  const key = path === "" ? "_root" : path.replace(/\//g, "__");
+  if (STATIC_MODE) {
+    const folder = groupMode === "community" ? "communities" : "folders";
+    return "data/" + encodeURIComponent(currentArtifact) + "/" + folder + "/" +
+      key + ".json";
+  }
+  return "/api/view?artifact=" + encodeURIComponent(currentArtifact) +
+    "&group=" + encodeURIComponent(groupMode) +
+    "&path=" + encodeURIComponent(path);
+}
+
+const loadingEl = document.getElementById("loading");
+const loadingText = document.getElementById("loading-text");
+
+function showLoading(text) {
+  loadingText.textContent = text;
+  loadingEl.style.display = "flex";
+}
+
+function hideLoading() {
+  loadingEl.style.display = "none";
+}
+
+async function loadView(path, push) {
+  const label = path || currentArtifact;
+  statusEl.textContent = "Loading " + label + "...";
+  showLoading("Loading " + label + "…");
+  let res;
+  try {
+    res = await fetch(viewUrl(path));
+  } catch (err) {
+    hideLoading();
+    statusEl.textContent = "Error loading " + label;
+    return;
+  }
+  if (!res.ok) {
+    hideLoading();
+    const err = await res.json().catch(() => ({}));
+    statusEl.textContent = err.error || ("Error loading " + path);
+    return;
+  }
+  if (push) viewStack.push(path);
+  const data = await res.json();
+  currentNodes = data.nodes || [];
+  currentEdges = data.edges || [];
+  routeState = null;
+  computeProblems();
+  buildFilter();
+  applyFilters();
+  backBtn.style.display = viewStack.length > 1 ? "" : "none";
+}
+
+backBtn.addEventListener("click", () => {
+  if (viewStack.length > 1) {
+    viewStack.pop();
+    loadView(viewStack[viewStack.length - 1], false);
+  }
+});
+
+function computeProblems() {
+  const connected = new Set();
+  selfLoopIds = new Set();
+  const pairCounts = {};
+  currentEdges.forEach(e => {
+    const s = String(e.source), t = String(e.target);
+    connected.add(s);
+    connected.add(t);
+    if (s === t) selfLoopIds.add(s);
+    else {
+      const key = [s, t].sort().join("");
+      pairCounts[key] = (pairCounts[key] || 0) + 1;
+    }
+  });
+  duplicateCount = Object.values(pairCounts)
+    .reduce((sum, c) => sum + (c > 1 ? c - 1 : 0), 0);
+  isolatedIds = new Set(
+    currentNodes.map(n => String(n.id)).filter(id => !connected.has(id))
+  );
+  const cycles = findCycles(currentNodes.map(n => String(n.id)), currentEdges);
+  cycleIds = cycles.inCycle;
+  cycleCount = cycles.groups;
+}
+
+function findCycles(nodeIds, edges) {
+  const adj = {};
+  nodeIds.forEach(id => { adj[id] = []; });
+  edges.forEach(e => {
+    const s = String(e.source), t = String(e.target);
+    if (s !== t && adj[s] && adj[t]) adj[s].push(t);
+  });
+  const idx = {}, low = {}, onStack = new Set(), stack = [];
+  const inCycle = new Set();
+  let counter = 0, groups = 0;
+  nodeIds.forEach(root => {
+    if (idx[root] !== undefined) return;
+    const work = [[root, 0]];
+    idx[root] = low[root] = counter++;
+    stack.push(root); onStack.add(root);
+    while (work.length) {
+      const frame = work[work.length - 1];
+      const v = frame[0];
+      if (frame[1] < adj[v].length) {
+        const w = adj[v][frame[1]++];
+        if (idx[w] === undefined) {
+          idx[w] = low[w] = counter++;
+          stack.push(w); onStack.add(w);
+          work.push([w, 0]);
+        } else if (onStack.has(w)) {
+          low[v] = Math.min(low[v], idx[w]);
+        }
+      } else {
+        work.pop();
+        if (work.length) {
+          const p = work[work.length - 1][0];
+          low[p] = Math.min(low[p], low[v]);
+        }
+        if (low[v] === idx[v]) {
+          const comp = [];
+          let w;
+          do {
+            w = stack.pop();
+            onStack.delete(w);
+            comp.push(w);
+          } while (w !== v);
+          if (comp.length > 1) {
+            groups++;
+            comp.forEach(c => inCycle.add(c));
+          }
+        }
+      }
+    }
+  });
+  return { inCycle, groups };
+}
+
+function toggleButton(id, flagName) {
+  const btn = document.getElementById(id);
+  btn.addEventListener("click", () => {
+    if (flagName === "onlyUnconnected") onlyUnconnected = !onlyUnconnected;
+    else highlightProblems = !highlightProblems;
+    btn.classList.toggle("active");
+    applyFilters();
+  });
+}
+toggleButton("unconnected-btn", "onlyUnconnected");
+toggleButton("problems-btn", "highlightProblems");
+
+function buildFilter() {
+  const communities = [...new Set(currentNodes.map(n => n.community)
+    .filter(c => c))].sort();
+  communityFilter.innerHTML = "<option value=''>All</option>";
+  communities.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c; opt.textContent = c;
+    communityFilter.appendChild(opt);
+  });
+  const types = [...new Set(currentNodes.map(n => n.type).filter(t => t))].sort();
+  typeFilter.innerHTML = "<option value=''>All</option>";
+  types.forEach(t => {
+    const count = currentNodes.filter(n => n.type === t).length;
+    const opt = document.createElement("option");
+    opt.value = t; opt.textContent = t + " (" + count + ")";
+    typeFilter.appendChild(opt);
+  });
+}
+
+function renderGraph(filteredNodes, filteredEdges) {
+  const nodes = filteredNodes || currentNodes;
+  const edges = filteredEdges || currentEdges;
+  const nodeSet = new Set(nodes.map(n => n.id));
+  const seedIds = new Set(routeState ? routeState.seeds.map(s => s.id) : []);
+  const routeIds = new Set(routeState
+    ? routeState.visited.map(v => v.id).concat([...seedIds]) : []);
+  const surfaced = new Set(learningState ? learningState.surfaced : []);
+  const missing = new Set(learningState ? learningState.missing : []);
+  const pairKey = (a, b) => [String(a), String(b)].sort().join("\u0001");
+  const routeEdges = new Set(routeState
+    ? routeState.edges.map(e => pairKey(e.from, e.to)) : []);
+  const degree = {};
+  edges.forEach(e => {
+    degree[e.source] = (degree[e.source] || 0) + 1;
+    degree[e.target] = (degree[e.target] || 0) + 1;
+  });
+  const seeds = seedPositions(nodes);
+  const visNodes = nodes.map(n => {
+    let color = colorFor(n.community);
+    let size = 5 + Math.min(20, (degree[n.id] || 0) * 2);
+    if (n.expandable) size = Math.min(40, 8 + Math.log2(n.count || 1) * 3);
+    if (highlightProblems && cycleIds.has(String(n.id))) color = "#f28e2b";
+    if (highlightProblems && selfLoopIds.has(String(n.id))) color = "#c77dff";
+    if (highlightProblems && isolatedIds.has(String(n.id))) color = "#ff6b6b";
+    if (surfaced.has(n.id) || surfaced.has(n.label)) color = "#59a14f";
+    if (missing.has(n.id) || missing.has(n.label)) color = "#e15759";
+    if (routeIds.has(n.id)) color = "#06d6a0";
+    if (seedIds.has(n.id)) { color = "#ffd166"; size = 18; }
+    const important = n.expandable || seedIds.has(n.id) || (degree[n.id] || 0) >= 4;
+    const showLabel = nodes.length <= 300 || important;
+    const seed = seeds.get(String(n.id));
+    return {
+      id: n.id, label: n.label, value: size,
+      ...(seed ? { x: seed.x, y: seed.y } : {}),
+      title: nodeDetails(n),
+      color: { background: color },
+      font: { size: showLabel ? 12 : 0, color: "#e0e0e0" }
+    };
+  });
+  const visEdges = edges.filter(e =>
+    nodeSet.has(String(e.source)) && nodeSet.has(String(e.target))
+  ).map(e => {
+    const onRoute = routeEdges.has(pairKey(e.source, e.target));
+    return {
+      from: e.source, to: e.target,
+      label: edges.length <= 400 ? (e.relation || "") : "",
+      width: onRoute ? 3 : 1,
+      color: onRoute ? { color: "#ffd166", opacity: 1 } : undefined
+    };
+  });
+  if (network) network.destroy();
+  network = new vis.Network(graphDiv, {
+    nodes: new vis.DataSet(visNodes),
+    edges: new vis.DataSet(visEdges)
+  }, {
+    nodes: { shape: "dot", borderWidth: 0 },
+    edges: {
+      color: { color: "#555", opacity: 0.4 },
+      font: { size: 9, color: "#999", strokeWidth: 0 },
+      smooth: visEdges.length > 1000 ? false : { enabled: true, type: "continuous" }
+    },
+    physics: visNodes.length > 60
+      ? {
+          solver: "forceAtlas2Based",
+          forceAtlas2Based: {
+            gravitationalConstant: -60, centralGravity: 0.005,
+            springLength: 90, springConstant: 0.08, avoidOverlap: 0.2
+          },
+          stabilization: { iterations: 300 }
+        }
+      : { stabilization: { iterations: 150 } }
+  });
+  if (visNodes.length > 0) {
+    showLoading("Laying out " + visNodes.length + " nodes…");
+    const laidOut = network;
+    const freeze = () => {
+      laidOut.setOptions({ physics: false });
+      hideLoading();
+    };
+    laidOut.once("stabilizationIterationsDone", freeze);
+    setTimeout(() => { if (laidOut === network) freeze(); }, 4000);
+  } else {
+    hideLoading();
+  }
+  network.on("click", p => {
+    if (p.nodes.length) {
+      const id = p.nodes[0];
+      const n = currentNodes.find(x => x.id === id);
+      if (n && n.expandable) {
+        loadView(n.id, true);
+        return;
+      }
+      infoEl.style.display = "block";
+      infoEl.textContent = n ? nodeDetails(n) : id;
+    }
+  });
+}
+
+function nodeDetails(n) {
+  const lines = [n.label, "id: " + n.id, "type: " + (n.type || n.community || "")];
+  if (n.file) lines.push("file: " + n.file);
+  Object.entries(n.attributes || {}).forEach(([k, v]) => lines.push(k + ": " + v));
+  return lines.join("\n");
+}
+
+function seedPositions(nodes) {
+  // Start each folder (or community) on its own island, so the layout begins
+  // with visible groups instead of one random cloud.
+  const seeds = new Map();
+  if (nodes.length <= 60) return seeds;
+  const keyOf = n => {
+    const parts = String(n.source_file || "").split("/").filter(Boolean);
+    return parts.length > 1 ? parts.slice(0, 3).join("/") : String(n.community || "");
+  };
+  const groups = new Map();
+  nodes.forEach(n => {
+    const key = keyOf(n);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(n);
+  });
+  const ring = Math.max(300, 160 * Math.sqrt(groups.size));
+  let g = 0;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  groups.forEach(members => {
+    const angle = (2 * Math.PI * g++) / groups.size;
+    const cx = ring * Math.cos(angle);
+    const cy = ring * Math.sin(angle);
+    const radius = 40 + 10 * Math.sqrt(members.length);
+    members.forEach(n => {
+      const r = radius * Math.sqrt(rnd());
+      const a = 2 * Math.PI * rnd();
+      seeds.set(String(n.id), { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+    });
+  });
+  return seeds;
+}
+
+function colorFor(community) {
+  const palette = ["#4e79a7","#f28e2b","#e15759","#76b7b2","#59a14f",
+                   "#edc948","#b07aa1","#ff9da7","#9c755f","#bab0ac"];
+  const all = [...new Set(currentNodes.map(n => n.community).filter(c => c))];
+  const idx = all.indexOf(community);
+  return idx >= 0 ? palette[idx % palette.length] : "#4e79a7";
+}
+
+function applyFilters() {
+  const community = communityFilter.value;
+  const term = nodeSearch.value.toLowerCase().trim();
+  let nodes = currentNodes;
+  if (community) nodes = nodes.filter(n => n.community === community);
+  const type = typeFilter.value;
+  if (type) nodes = nodes.filter(n => n.type === type);
+  if (onlyUnconnected) nodes = nodes.filter(n => isolatedIds.has(String(n.id)));
+  if (term) nodes = nodes.filter(n =>
+    String(n.label).toLowerCase().includes(term));
+  const ids = new Set(nodes.map(n => n.id));
+  const edges = currentEdges.filter(e =>
+    ids.has(String(e.source)) && ids.has(String(e.target)));
+  renderGraph(nodes, edges);
+  const problems = isolatedIds.size + " unconnected, " + selfLoopIds.size +
+    " self-loops, " + cycleCount + " cycles, " + duplicateCount + " duplicate edges";
+  const where = viewStack.length > 1 ? viewStack[viewStack.length - 1] + " · " : "";
+  statusEl.textContent = where + nodes.length + " nodes, " +
+    edges.length + " edges · " + problems;
+}
+
+communityFilter.addEventListener("change", applyFilters);
+typeFilter.addEventListener("change", applyFilters);
+nodeSearch.addEventListener("input", applyFilters);
+
+document.getElementById("query-btn").addEventListener("click", runQuery);
+document.getElementById("query").addEventListener("keydown", e => {
+  if (e.key === "Enter") runQuery();
+});
+
+document.getElementById("learning-toggle").addEventListener("change", toggleLearning);
+if (STATIC_MODE) {
+  document.getElementById("learning-toggle").parentElement.style.display = "none";
+  document.getElementById("learning-status").style.display = "none";
+}
+
+async function toggleLearning() {
+  const statusLearn = document.getElementById("learning-status");
+  if (!document.getElementById("learning-toggle").checked) {
+    learningState = null;
+    statusLearn.textContent = "";
+    applyFilters();
+    return;
+  }
+  const res = await fetch("/api/learning");
+  const data = await res.json();
+  const surfaced = new Set();
+  const missing = new Set();
+  data.records.forEach(r => {
+    (r.surfaced_nodes || []).forEach(x => surfaced.add(String(x)));
+    (r.missing_nodes || []).forEach(x => missing.add(String(x)));
+  });
+  learningState = { surfaced: [...surfaced], missing: [...missing] };
+  statusLearn.textContent = data.total
+    ? data.total + " observation(s): green surfaced, red missing"
+    : "No observations in .score-local/observations.jsonl yet";
+  applyFilters();
+}
+
+function localQuery(term, depth) {
+  const t = term.toLowerCase();
+  const labels = {};
+  const adj = {};
+  currentNodes.forEach(n => {
+    labels[String(n.id)] = n.label || String(n.id);
+    adj[String(n.id)] = [];
+  });
+  currentEdges.forEach(e => {
+    const s = String(e.source), t2 = String(e.target);
+    if (adj[s] && adj[t2]) { adj[s].push(t2); adj[t2].push(s); }
+  });
+  const seeds = Object.keys(labels)
+    .filter(id => t && labels[id].toLowerCase().includes(t));
+  if (!seeds.length) return { seeds: [], visited: [], edges: [] };
+  const visited = new Set(seeds);
+  let frontier = seeds.slice();
+  const traversed = [];
+  for (let d = 0; d < depth; d++) {
+    const next = [];
+    frontier.forEach(id => adj[id].forEach(nb => {
+      if (!visited.has(nb)) {
+        visited.add(nb);
+        next.push(nb);
+        traversed.push({ from: id, to: nb, label: labels[id] });
+      }
+    }));
+    frontier = next;
+  }
+  const seedSet = new Set(seeds);
+  return {
+    seeds: seeds.map(id => ({ id, label: labels[id] })),
+    visited: [...visited].filter(id => !seedSet.has(id))
+      .map(id => ({ id, label: labels[id] })),
+    edges: traversed,
+    count: visited.size
+  };
+}
+
+async function runQuery() {
+  const term = document.getElementById("query").value.trim();
+  const resultsDiv = document.getElementById("query-results");
+  if (!term || !currentArtifact) {
+    resultsDiv.style.display = "none";
+    routeState = null;
+    applyFilters();
+    return;
+  }
+  let data;
+  if (STATIC_MODE) {
+    data = localQuery(term, 2);
+  } else {
+    const res = await fetch("/api/query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ term, artifact: currentArtifact, depth: 2 })
+    });
+    data = await res.json();
+  }
+  resultsDiv.style.display = "block";
+  if (data.error) { resultsDiv.textContent = data.error; return; }
+  routeState = data.seeds.length ? data : null;
+  applyFilters();
+  let html = "<b>" + data.count + " reachable</b> from " +
+    data.seeds.length + " seed(s):<br>";
+  data.seeds.forEach(s => { html += "<span class='hit'>seed: " +
+    escapeHtml(s.label) + "</span><br>"; });
+  data.visited.slice(0, 30).forEach(v => {
+    html += "<span class='hit' data-id='" + escapeHtml(v.id) + "'>" +
+      escapeHtml(v.label) + "</span><br>";
+  });
+  resultsDiv.innerHTML = html;
+  resultsDiv.querySelectorAll(".hit").forEach(el => {
+    el.addEventListener("click", () => {
+      if (network && el.dataset.id) {
+        network.selectNodes([el.dataset.id]);
+        network.focus(el.dataset.id, { scale: 1.2, animation: true });
+      }
+    });
+  });
+}
+
+fetchArtifacts();
+</script>
+</body>
+</html>

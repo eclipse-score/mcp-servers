@@ -1,0 +1,1 @@
+{"mode": "instances", "path": "Community 127", "nodes": [{"id": "pkg_score_graphify_codegraph", "label": "score-graphify-codegraph", "type": "code", "source_file": "packages/graphify-codegraph/pyproject.toml", "community": "Community 127"}], "edges": []}

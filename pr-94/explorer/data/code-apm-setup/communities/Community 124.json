@@ -1,0 +1,1 @@
+{"mode": "instances", "path": "Community 124", "nodes": [{"id": "pkg_score_apm_setup", "label": "score-apm-setup", "type": "code", "source_file": "packages/apm-setup/pyproject.toml", "community": "Community 124"}], "edges": []}

@@ -1,0 +1,1 @@
+{"mode": "instances", "path": "Community 122", "nodes": [{"id": "pkg_metamodel_flow", "label": "metamodel-flow", "type": "code", "source_file": "packages/metamodel-flow/apm.yml", "community": "Community 122"}], "edges": []}
