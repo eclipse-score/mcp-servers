@@ -25,7 +25,7 @@ permissions:
 jobs:
   score-pr-checks:
     name: S-CORE PR checks
-    uses: eclipse-score/cicd-workflows/.github/workflows/on-pr.yml@34dd1d53c3f3291d0855dd8a5d43cfdaceb8f55a
+    uses: eclipse-score/cicd-workflows/.github/workflows/on-pr.yml@64c066ef9acfea34857b919ed8eda226e7167334
 
   python-checks:
     name: Python checks
@@ -36,7 +36,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
       # The model gate runs all checks shared with the refresh workflow, plus
