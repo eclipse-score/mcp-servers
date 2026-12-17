@@ -832,8 +832,13 @@ function renderGraph(filteredNodes, filteredEdges) {
   });
   if (visNodes.length > 0) {
     showLoading("Laying out " + visNodes.length + " nodes…");
-    network.once("stabilizationIterationsDone", hideLoading);
-    setTimeout(hideLoading, 4000);
+    const laidOut = network;
+    const freeze = () => {
+      laidOut.setOptions({ physics: false });
+      hideLoading();
+    };
+    laidOut.once("stabilizationIterationsDone", freeze);
+    setTimeout(() => { if (laidOut === network) freeze(); }, 4000);
   } else {
     hideLoading();
   }
