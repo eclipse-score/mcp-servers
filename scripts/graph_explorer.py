@@ -444,8 +444,21 @@ EXPLORER_HTML = """<!DOCTYPE html>
     animation:spin 0.8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
   h1 { font-size:16px; margin-bottom:4px; }
-  h2 { font-size:11px; text-transform:uppercase; letter-spacing:0.06em;
-       color:var(--text2); margin:14px 0 6px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:0.06em;
+       color:var(--text); margin:18px 0 8px; font-weight:600; }
+  .analysis label { display:flex; gap:6px; align-items:center; margin:6px 0;
+    font-size:12px; color:var(--text2); }
+  .analysis button.toggle { display:block; width:100%; text-align:left;
+    margin:6px 0; font-size:12px; background:var(--panel); color:var(--text);
+    border:1px solid #3a3a5e; border-radius:6px; padding:6px 9px; cursor:pointer; }
+  .analysis button.toggle.active { background:#4e79a7; border-color:#4e79a7; }
+  #legend { position:absolute; right:14px; bottom:76px; z-index:5;
+    background:rgba(26,26,46,0.92); border:1px solid var(--border);
+    border-radius:6px; padding:10px 12px; font-size:11px; color:var(--text2);
+    max-width:260px; line-height:1.6; }
+  #legend b { color:var(--text); display:block; margin-bottom:4px; }
+  #legend .swatch { display:inline-block; width:10px; height:10px;
+    border-radius:50%; margin-right:6px; vertical-align:middle; }
   .artifact { padding:7px 9px; margin:4px 0; border-radius:5px;
               cursor:pointer; font-size:12px; background:#22223a;
               border-left:3px solid var(--accent); }
@@ -491,6 +504,13 @@ EXPLORER_HTML = """<!DOCTYPE html>
     Pick a graph artifact to explore
   </div>
   <div id="artifact-list"></div>
+  <div class="analysis">
+    <h2>Analyse</h2>
+    <button id="unconnected-btn" class="toggle">Nur unverbundene Knoten</button>
+    <button id="problems-btn" class="toggle">Probleme hervorheben</button>
+    <label><input type="checkbox" id="learning-toggle" /> Lokales Lernen</label>
+    <span id="learning-status" style="font-size:12px;color:var(--text2);"></span>
+  </div>
 </div>
 <div id="main">
   <div id="filter-bar">
@@ -506,14 +526,22 @@ EXPLORER_HTML = """<!DOCTYPE html>
     <label>Search</label>
     <input type="text" id="node-search" placeholder="node label..." />
     <button id="back-btn" class="toggle" style="display:none">Back</button>
-    <button id="unconnected-btn" class="toggle">Unconnected only</button>
-    <button id="problems-btn" class="toggle">Highlight problems</button>
-    <label><input type="checkbox" id="learning-toggle" /> Local learning</label>
-    <span id="learning-status" style="font-size:12px;color:var(--text2);"></span>
     <span id="status" style="font-size:12px;color:var(--text2);"></span>
   </div>
   <div id="loading"><div class="spinner"></div><span id="loading-text"></span></div>
   <div id="graph"></div>
+  <div id="legend">
+    <b>Legende</b>
+    <span class="swatch" style="background:#ffd166"></span>Suchtreffer (Start)<br>
+    <span class="swatch" style="background:#06d6a0"></span>Route aus der Suche<br>
+    <span class="swatch" style="background:#ff6b6b"></span>unverbunden<br>
+    <span class="swatch" style="background:#c77dff"></span>Selbstbezug<br>
+    <span class="swatch" style="background:#f28e2b"></span>Zyklus<br>
+    <span class="swatch" style="background:#59a14f"></span>Lernen: gefunden<br>
+    <span class="swatch" style="background:#e15759"></span>Lernen: fehlt<br>
+    Farben sonst: Community bzw. Ordner.<br>
+    Klick auf Ordner oder Community öffnet sie. Größe = Anzahl Verbindungen.
+  </div>
   <div id="query-wrap">
     <input type="text" id="query"
       placeholder="Query the graph (e.g. OverlayStore)..." />
@@ -801,10 +829,13 @@ function renderGraph(filteredNodes, filteredEdges) {
     if (missing.has(n.id) || missing.has(n.label)) color = "#e15759";
     if (routeIds.has(n.id)) color = "#06d6a0";
     if (seedIds.has(n.id)) { color = "#ffd166"; size = 18; }
+    const important = n.expandable || seedIds.has(n.id) || (degree[n.id] || 0) >= 4;
+    const showLabel = nodes.length <= 300 || important;
     return {
       id: n.id, label: n.label, value: size,
       title: nodeDetails(n),
-      color: { background: color }
+      color: { background: color },
+      font: { size: showLabel ? 12 : 0, color: "#e0e0e0" }
     };
   });
   const visEdges = edges.filter(e =>
@@ -812,7 +843,8 @@ function renderGraph(filteredNodes, filteredEdges) {
   ).map(e => {
     const onRoute = routeEdges.has(pairKey(e.source, e.target));
     return {
-      from: e.source, to: e.target, label: e.relation || "",
+      from: e.source, to: e.target,
+      label: edges.length <= 400 ? (e.relation || "") : "",
       width: onRoute ? 3 : 1,
       color: onRoute ? { color: "#ffd166", opacity: 1 } : undefined
     };
