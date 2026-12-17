@@ -13,6 +13,13 @@ This guide is for AI agents contributing to the mcp-servers monorepo.
 - ✅ Open source (Apache 2.0)
 - ✅ Runs locally in every project
 
+## Language
+
+Everything in the repository is in English: code, identifiers, comments, UI
+text (including the graph explorer), documentation, commit messages, PR titles
+and descriptions, and CI logs you write. Reply to the user in their language,
+but do not put that language into files.
+
 ## Repository Structure
 
 ```
