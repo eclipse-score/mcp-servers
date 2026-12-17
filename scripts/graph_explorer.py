@@ -505,10 +505,10 @@ EXPLORER_HTML = """<!DOCTYPE html>
   </div>
   <div id="artifact-list"></div>
   <div class="analysis">
-    <h2>Analyse</h2>
-    <button id="unconnected-btn" class="toggle">Nur unverbundene Knoten</button>
-    <button id="problems-btn" class="toggle">Probleme hervorheben</button>
-    <label><input type="checkbox" id="learning-toggle" /> Lokales Lernen</label>
+    <h2>Analysis</h2>
+    <button id="unconnected-btn" class="toggle">Only unconnected nodes</button>
+    <button id="problems-btn" class="toggle">Highlight problems</button>
+    <label><input type="checkbox" id="learning-toggle" /> Local learning</label>
     <span id="learning-status" style="font-size:12px;color:var(--text2);"></span>
   </div>
 </div>
@@ -531,16 +531,16 @@ EXPLORER_HTML = """<!DOCTYPE html>
   <div id="loading"><div class="spinner"></div><span id="loading-text"></span></div>
   <div id="graph"></div>
   <div id="legend">
-    <b>Legende</b>
-    <span class="swatch" style="background:#ffd166"></span>Suchtreffer (Start)<br>
-    <span class="swatch" style="background:#06d6a0"></span>Route aus der Suche<br>
-    <span class="swatch" style="background:#ff6b6b"></span>unverbunden<br>
-    <span class="swatch" style="background:#c77dff"></span>Selbstbezug<br>
-    <span class="swatch" style="background:#f28e2b"></span>Zyklus<br>
-    <span class="swatch" style="background:#59a14f"></span>Lernen: gefunden<br>
-    <span class="swatch" style="background:#e15759"></span>Lernen: fehlt<br>
-    Farben sonst: Community bzw. Ordner.<br>
-    Klick auf Ordner oder Community öffnet sie. Größe = Anzahl Verbindungen.
+    <b>Legend</b>
+    <span class="swatch" style="background:#ffd166"></span>Search match (start)<br>
+    <span class="swatch" style="background:#06d6a0"></span>Route from search<br>
+    <span class="swatch" style="background:#ff6b6b"></span>unconnected<br>
+    <span class="swatch" style="background:#c77dff"></span>self-loop<br>
+    <span class="swatch" style="background:#f28e2b"></span>cycle<br>
+    <span class="swatch" style="background:#59a14f"></span>learning: found<br>
+    <span class="swatch" style="background:#e15759"></span>learning: missing<br>
+    Other colours: community or folder.<br>
+    Click a folder or community to open it. Size = number of connections.
   </div>
   <div id="query-wrap">
     <input type="text" id="query"
