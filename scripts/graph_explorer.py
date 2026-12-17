@@ -818,6 +818,7 @@ function renderGraph(filteredNodes, filteredEdges) {
     degree[e.source] = (degree[e.source] || 0) + 1;
     degree[e.target] = (degree[e.target] || 0) + 1;
   });
+  const seeds = seedPositions(nodes);
   const visNodes = nodes.map(n => {
     let color = colorFor(n.community);
     let size = 5 + Math.min(20, (degree[n.id] || 0) * 2);
@@ -831,8 +832,10 @@ function renderGraph(filteredNodes, filteredEdges) {
     if (seedIds.has(n.id)) { color = "#ffd166"; size = 18; }
     const important = n.expandable || seedIds.has(n.id) || (degree[n.id] || 0) >= 4;
     const showLabel = nodes.length <= 300 || important;
+    const seed = seeds.get(String(n.id));
     return {
       id: n.id, label: n.label, value: size,
+      ...(seed ? { x: seed.x, y: seed.y } : {}),
       title: nodeDetails(n),
       color: { background: color },
       font: { size: showLabel ? 12 : 0, color: "#e0e0e0" }
@@ -860,7 +863,16 @@ function renderGraph(filteredNodes, filteredEdges) {
       font: { size: 9, color: "#999", strokeWidth: 0 },
       smooth: visEdges.length > 1000 ? false : { enabled: true, type: "continuous" }
     },
-    physics: { stabilization: { iterations: 150 } }
+    physics: visNodes.length > 60
+      ? {
+          solver: "forceAtlas2Based",
+          forceAtlas2Based: {
+            gravitationalConstant: -60, centralGravity: 0.005,
+            springLength: 90, springConstant: 0.08, avoidOverlap: 0.2
+          },
+          stabilization: { iterations: 300 }
+        }
+      : { stabilization: { iterations: 150 } }
   });
   if (visNodes.length > 0) {
     showLoading("Laying out " + visNodes.length + " nodes…");
@@ -893,6 +905,39 @@ function nodeDetails(n) {
   if (n.file) lines.push("file: " + n.file);
   Object.entries(n.attributes || {}).forEach(([k, v]) => lines.push(k + ": " + v));
   return lines.join("\\n");
+}
+
+function seedPositions(nodes) {
+  // Start each folder (or community) on its own island, so the layout begins
+  // with visible groups instead of one random cloud.
+  const seeds = new Map();
+  if (nodes.length <= 60) return seeds;
+  const keyOf = n => {
+    const parts = String(n.source_file || "").split("/").filter(Boolean);
+    return parts.length > 1 ? parts.slice(0, 3).join("/") : String(n.community || "");
+  };
+  const groups = new Map();
+  nodes.forEach(n => {
+    const key = keyOf(n);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(n);
+  });
+  const ring = Math.max(300, 160 * Math.sqrt(groups.size));
+  let g = 0;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  groups.forEach(members => {
+    const angle = (2 * Math.PI * g++) / groups.size;
+    const cx = ring * Math.cos(angle);
+    const cy = ring * Math.sin(angle);
+    const radius = 40 + 10 * Math.sqrt(members.length);
+    members.forEach(n => {
+      const r = radius * Math.sqrt(rnd());
+      const a = 2 * Math.PI * rnd();
+      seeds.set(String(n.id), { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+    });
+  });
+  return seeds;
 }
 
 function colorFor(community) {
