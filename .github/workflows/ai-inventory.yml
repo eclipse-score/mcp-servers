@@ -1,0 +1,101 @@
+# *******************************************************************************
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+
+# Refreshes catalog/inventory.json and catalog/inventory.md from the eclipse-score
+# organization. Opens or updates one PR when the catalog changed. Classification
+# is informational: nothing here blocks other repositories.
+name: AI inventory
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ai-inventory-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    env:
+      BOT_BRANCH: bot/ai-inventory
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Sync workspace
+        run: uv sync --locked
+
+      # AI_INVENTORY_TOKEN needs read access to every eclipse-score repository.
+      # The default GITHUB_TOKEN cannot search across the organization.
+      - name: Build catalog
+        env:
+          GITHUB_TOKEN: ${{ secrets.AI_INVENTORY_TOKEN }}
+        run: uv run --locked python scripts/ai_inventory/inventory.py --out-dir catalog
+
+      - name: Detect changes
+        id: changes
+        run: |
+          git add catalog
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push catalog branch
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BOT_BRANCH" "$GITHUB_SHA"
+          git add catalog
+          git commit -s -m "Refresh AI artifact inventory"
+          # Lease against the remote branch; an empty value means it must not exist yet.
+          expected="$(git ls-remote origin "refs/heads/${BOT_BRANCH}" | cut -f1)"
+          git push --force-with-lease="refs/heads/${BOT_BRANCH}:${expected}" \
+            origin "HEAD:refs/heads/${BOT_BRANCH}"
+
+      - name: Create or update catalog pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Refresh AI artifact inventory"
+          pr_number="$(gh pr list \
+            --head "$BOT_BRANCH" \
+            --base "$GITHUB_REF_NAME" \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty')"
+          if [ -n "$pr_number" ]; then
+            gh pr edit "$pr_number" --title "$title" --body-file catalog/inventory.md
+          else
+            gh pr create \
+              --base "$GITHUB_REF_NAME" \
+              --head "$BOT_BRANCH" \
+              --title "$title" \
+              --body-file catalog/inventory.md
+          fi
