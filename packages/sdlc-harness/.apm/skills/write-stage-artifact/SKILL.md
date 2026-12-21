@@ -2,7 +2,7 @@
 name: write-stage-artifact
 description: Write numbered SDLC stage artifacts with write_stage_artifact after checking stage completeness
 version: 0.2.8
-owner: eclipse-score/mcp-servers
+owner: ["Frank Scholter Peres(MBTI)", "Frank Scholter Peres", "Aryan Singh (LTTS)"]
 last_reviewed: 2026-12-21
 ---
 
