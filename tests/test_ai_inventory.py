@@ -117,9 +117,7 @@ def test_markdown_summary_counts_and_truncation_warning() -> None:
             stale=False,
         )
     ]
-    markdown = inventory.render_markdown(
-        artifacts, "2026-06-01T00:00:00Z", 12, ["big-repo"]
-    )
+    markdown = inventory.render_markdown(artifacts, 12, ["big-repo"])
     assert "- Repositories scanned: 12" in markdown
     assert "- Artifacts: 1" in markdown
     assert "- Unreviewed (not listed in apm.yml or apm-policy.yml): 1" in markdown
@@ -128,7 +126,8 @@ def test_markdown_summary_counts_and_truncation_warning() -> None:
         "Warning: file trees were too large to list fully for: `big-repo`" in markdown
     )
     assert (
-        "| skill | other-repo | `SKILL.md` | demo | 2026-05-20 | no | yes | no |"
+        "| skill | other-repo | `SKILL.md` | demo | - | - "
+        "| 2026-05-20 | no | yes | no |"
         in markdown
     )
 
@@ -157,8 +156,43 @@ def build(text: str | None, path: str, kind: str) -> inventory.Artifact:
     )
 
 
+def test_skill_owners_and_version_are_recorded() -> None:
+    text = (
+        "---\n"
+        "name: demo\n"
+        "description: Use it.\n"
+        "version: 0.2.8\n"
+        "owner: [FScholPer, odra]\n"
+        "last_reviewed: 2026-12-21\n"
+        "---\n"
+    )
+    artifact = build(text, "demo/SKILL.md", "skill")
+    assert artifact.version == "0.2.8"
+    assert artifact.owner == ["FScholPer", "odra"]
+    assert artifact.last_reviewed == "2026-12-21"
+    assert artifact.warnings == []
+
+
+def test_skill_missing_owner_and_version_is_flagged() -> None:
+    artifact = build(
+        "---\nname: demo\ndescription: Use it.\n---\n", "demo/SKILL.md", "skill"
+    )
+    assert artifact.owner == []
+    assert "no 'owner' in metadata" in artifact.warnings
+    assert "no 'version' in metadata" in artifact.warnings
+    assert "no 'last_reviewed' in metadata" in artifact.warnings
+
+
 def test_clean_skill_has_no_warnings() -> None:
-    text = "---\nname: demo\ndescription: Use it.\n---\nBody.\n"
+    text = (
+        "---\n"
+        "name: demo\n"
+        "description: Use it.\n"
+        "version: 1.0.0\n"
+        "owner: [odra]\n"
+        "last_reviewed: 2026-12-21\n"
+        "---\nBody.\n"
+    )
     artifact = build(text, "demo/SKILL.md", "skill")
     assert artifact.name == "demo"
     assert artifact.warnings == []
@@ -200,7 +234,7 @@ def test_markdown_lists_warnings_section() -> None:
         stale=True,
         warnings=["metadata did not parse: boom"],
     )
-    markdown = inventory.render_markdown([artifact], "2026-06-01T00:00:00Z", 1, [])
+    markdown = inventory.render_markdown([artifact], 1, [])
     assert "- Artifacts with warnings: 1" in markdown
     assert "## Warnings" in markdown
     assert "other-repo `mcp.yml`: metadata did not parse: boom" in markdown

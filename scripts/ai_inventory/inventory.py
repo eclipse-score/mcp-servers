@@ -69,6 +69,9 @@ class Artifact:
     unreviewed: bool
     stale: bool
     warnings: list[str] = field(default_factory=list)
+    version: str | None = None
+    owner: list[str] = field(default_factory=list)
+    last_reviewed: str | None = None
 
 
 class GitHub:
@@ -247,6 +250,17 @@ def build_artifact(
         warnings.append("no 'name' in metadata; using the folder or repository name")
     if not metadata.get("description"):
         warnings.append("no 'description' in metadata")
+    version = _text(_metadata_value(metadata, "version"))
+    owner = _owner_list(_metadata_value(metadata, "owner"))
+    last_reviewed = _text(_metadata_value(metadata, "last_reviewed"))
+    if kind == "skill":
+        for key, present in (
+            ("version", version),
+            ("owner", owner),
+            ("last_reviewed", last_reviewed),
+        ):
+            if not present:
+                warnings.append(f"no '{key}' in metadata")
     default_name = Path(path).parent.name if kind == "skill" else repo
     name = str(metadata.get("name") or default_name)
     description = str(metadata.get("description") or "")
@@ -264,12 +278,38 @@ def build_artifact(
         unreviewed=unreviewed,
         stale=stale,
         warnings=warnings,
+        version=version,
+        owner=owner,
+        last_reviewed=last_reviewed,
     )
+
+
+def _metadata_value(metadata: dict[str, Any], key: str) -> Any:
+    if key in metadata:
+        return metadata[key]
+    nested = metadata.get("metadata")
+    if isinstance(nested, dict):
+        return nested.get(key)
+    return None
+
+
+def _text(value: Any) -> str | None:
+    if value is None or not str(value).strip():
+        return None
+    return str(value)
+
+
+def _owner_list(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [str(item) for item in value if str(item).strip()]
+    text = _text(value)
+    return [text] if text else []
 
 
 def render_markdown(
     artifacts: list[Artifact],
-    generated_at: str,
     scanned_repos: int,
     truncated_trees: list[str],
 ) -> str:
@@ -278,7 +318,7 @@ def render_markdown(
     lines = [
         "# AI artifact inventory",
         "",
-        f"Generated {generated_at} for `{ORG}`.",
+        f"Organization `{ORG}`.",
         "",
         f"- Repositories scanned: {scanned_repos}",
         f"- Artifacts: {len(artifacts)}",
@@ -293,15 +333,17 @@ def render_markdown(
         )
     lines += [
         "",
-        "| Kind | Repository | Path | Name | Last commit "
+        "| Kind | Repository | Path | Name | Version | Owner | Last commit "
         "| Listed | Unreviewed | Stale |",
-        "| ---- | ---------- | ---- | ---- | ----------- "
+        "| ---- | ---------- | ---- | ---- | ------- | ----- | ----------- "
         "| ------ | ---------- | ----- |",
     ]
     for item in artifacts:
         last = (item.last_commit_date or "unknown")[:10]
+        owners = ", ".join(item.owner) or "-"
         lines.append(
-            f"| {item.kind} | {item.repo} | `{item.path}` | {item.name} | {last} | "
+            f"| {item.kind} | {item.repo} | `{item.path}` | {item.name} "
+            f"| {item.version or '-'} | {owners} | {last} | "
             f"{_mark(item.listed)} | {_mark(item.unreviewed)} | {_mark(item.stale)} |"
         )
     flagged = [item for item in artifacts if item.warnings]
@@ -361,9 +403,7 @@ def main(argv: list[str] | None = None) -> int:
                 build_artifact(gh, repo, branch, path, kind, manifest_texts, now)
             )
 
-    generated_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog = {
-        "generated_at": generated_at,
         "organization": ORG,
         "stale_after_days": STALE_AFTER_DAYS,
         "scanned_repositories": len(repos),
@@ -375,7 +415,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(catalog, indent=2) + "\n", encoding="utf-8"
     )
     (args.out_dir / "inventory.md").write_text(
-        render_markdown(artifacts, generated_at, len(repos), truncated_trees),
+        render_markdown(artifacts, len(repos), truncated_trees),
         encoding="utf-8",
     )
     unreviewed = sum(1 for item in artifacts if item.unreviewed)
