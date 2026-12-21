@@ -2,7 +2,7 @@
 name: setup-agent-context
 description: Initialize local graph and working-memory state for APM packages
 version: 0.2.8
-owner: ["Frank Scholter Peres", "odra"]
+owner: ["FScholPer", "odra"]
 last_reviewed: 2026-12-21
 ---
 

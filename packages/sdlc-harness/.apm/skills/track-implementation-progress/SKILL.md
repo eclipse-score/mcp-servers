@@ -2,7 +2,7 @@
 name: track-implementation-progress
 description: Record implementation evidence, assess task completion, and publish implementation progress reports while implementing a staged issue
 version: 0.2.8
-owner: ["Frank Scholter Peres", "odra"]
+owner: ["FScholPer", "odra"]
 last_reviewed: 2026-12-21
 ---
 
