@@ -1,7 +1,7 @@
 ---
 name: map-repository-graph
 description: Skill for querying and exploring repository structure as a knowledge graph
-version: 0.2.8
+version: 0.2.20
 owner: ["FScholPer", "odra"]
 last_reviewed: 2026-12-21
 ---

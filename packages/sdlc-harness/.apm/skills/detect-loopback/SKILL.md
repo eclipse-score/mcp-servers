@@ -1,7 +1,7 @@
 ---
 name: detect-loopback
 description: Record a discovered specification gap with record_loopback when implementation disproves an assumption
-version: 0.2.8
+version: 0.2.20
 owner: ["FScholPer", "odra"]
 last_reviewed: 2026-12-21
 ---

@@ -117,6 +117,9 @@ def check_versions(root: Path = ROOT) -> list[str]:
     for path in sorted(root.glob("features/src/*/devcontainer-feature.json")):
         match = FEATURE_VERSION_RE.search(path.read_text(encoding="utf-8"))
         found.append((str(path.relative_to(root)), match.group(1) if match else "none"))
+    for path in sorted(root.glob("packages/*/.apm/skills/*/SKILL.md")):
+        match = VERSION_RE.search(path.read_text(encoding="utf-8"))
+        found.append((str(path.relative_to(root)), match.group(1) if match else "none"))
     return [
         f"{where}: version {version} differs from release version {release.group(1)}"
         for where, version in found
