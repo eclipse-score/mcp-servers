@@ -48,11 +48,10 @@ jobs:
       - name: Sync workspace
         run: uv sync --locked
 
-      # AI_INVENTORY_TOKEN needs read access to every eclipse-score repository.
-      # The default GITHUB_TOKEN cannot search across the organization.
+      # Reads public repository trees and commits across the organization.
       - name: Build catalog
         env:
-          GITHUB_TOKEN: ${{ secrets.AI_INVENTORY_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: uv run --locked python scripts/ai_inventory/inventory.py --out-dir catalog
 
       - name: Detect changes

@@ -81,6 +81,26 @@ def test_exactly_stale_threshold_is_not_stale() -> None:
     assert stale is False
 
 
+def test_artifacts_found_in_tree_by_file_name() -> None:
+    entries = [
+        {"path": "README.md", "type": "blob"},
+        {"path": "packages/demo/.apm/skills/x/SKILL.md", "type": "blob"},
+        {"path": "packages/demo/mcp.yml", "type": "blob"},
+        {"path": "tools/mcp.json", "type": "blob"},
+        {"path": "packages", "type": "tree"},
+    ]
+    assert inventory.artifacts_in_tree(entries) == [
+        ("packages/demo/.apm/skills/x/SKILL.md", "skill"),
+        ("packages/demo/mcp.yml", "mcp"),
+        ("tools/mcp.json", "mcp"),
+    ]
+
+
+def test_evals_fixtures_are_not_inventoried() -> None:
+    entries = [{"path": "evals/fixtures/a/SKILL.md", "type": "blob"}]
+    assert inventory.artifacts_in_tree(entries) == []
+
+
 def test_markdown_summary_counts_and_truncation_warning() -> None:
     artifacts = [
         inventory.Artifact(
@@ -97,12 +117,15 @@ def test_markdown_summary_counts_and_truncation_warning() -> None:
         )
     ]
     markdown = inventory.render_markdown(
-        artifacts, "2026-06-01T00:00:00Z", ["org:eclipse-score filename:mcp.json"]
+        artifacts, "2026-06-01T00:00:00Z", 12, ["big-repo"]
     )
+    assert "- Repositories scanned: 12" in markdown
     assert "- Artifacts: 1" in markdown
     assert "- Unreviewed (not listed in apm.yml or apm-policy.yml): 1" in markdown
     assert "- Stale (no commit in 90 days or more): 0" in markdown
-    assert "Warning: search results were truncated" in markdown
+    assert (
+        "Warning: file trees were too large to list fully for: `big-repo`" in markdown
+    )
     assert (
         "| skill | other-repo | `SKILL.md` | demo | 2026-05-20 | no | yes | no |"
         in markdown

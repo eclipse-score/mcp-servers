@@ -13,15 +13,16 @@
 
 """Build the eclipse-score AI artifact catalog.
 
-Searches the organization's repositories for agent skills (SKILL.md) and MCP
-configs (mcp.yml, mcp.json), records the latest commit for each artifact, and
-classifies each one without blocking teams:
+Lists every non-fork repository in the organization, reads each default-branch
+file tree, and records agent skills (SKILL.md) and MCP configs (mcp.yml,
+mcp.json). For each artifact it records the latest commit, name and description.
+Artifacts are classified without blocking teams:
 
 - unreviewed: not referenced from apm.yml or apm-policy.yml
 - stale: last commit is older than STALE_AFTER_DAYS (or unknown)
 
-Writes catalog/inventory.json and catalog/inventory.md. Requires GITHUB_TOKEN
-with read access to the organization's repositories.
+Writes catalog/inventory.json and catalog/inventory.md. Works with the default
+GITHUB_TOKEN of a workflow, because it only reads public repository content.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -45,18 +47,13 @@ from ruamel.yaml import YAML
 API = "https://api.github.com"
 ORG = "eclipse-score"
 STALE_AFTER_DAYS = 90
-# Code search returns at most 1,000 results per query; 100 is the page size limit.
-SEARCH_PAGE_SIZE = 100
-SEARCH_RESULT_CAP = 1000
-SEARCHES = (
-    ("skill", "filename:SKILL.md"),
-    ("mcp", "filename:mcp.yml"),
-    ("mcp", "filename:mcp.json"),
-)
+PAGE_SIZE = 100
 MAX_ATTEMPTS = 5
 MAX_BACKOFF_SECONDS = 900
 THIS_REPO = "mcp-servers"
 MANIFEST_FILES = ("apm.yml", "apm-policy.yml")
+ARTIFACT_KINDS = {"SKILL.md": "skill", "mcp.yml": "mcp", "mcp.json": "mcp"}
+SKIPPED_DIR_NAMES = {"evals", "node_modules", ".git"}
 
 
 @dataclass
@@ -92,11 +89,12 @@ class GitHub:
                 with urllib.request.urlopen(request, timeout=60) as response:
                     return json.load(response)
             except urllib.error.HTTPError as error:
-                if error.code == 404:
+                # 409 means an empty repository, which has no tree or commits.
+                if error.code in (404, 409):
                     return None
-                if error.code not in (403, 429) or attempt == MAX_ATTEMPTS:
+                if error.code not in (403, 429) or not _is_rate_limited(error):
                     raise
-                if not _is_rate_limited(error):
+                if attempt == MAX_ATTEMPTS:
                     raise
                 time.sleep(_backoff_seconds(error, attempt))
         raise RuntimeError("unreachable")
@@ -117,36 +115,43 @@ def _backoff_seconds(error: urllib.error.HTTPError, attempt: int) -> float:
     return min(2.0**attempt * 10, MAX_BACKOFF_SECONDS)
 
 
-def search_artifacts(gh: GitHub) -> tuple[dict[tuple[str, str], str], list[str]]:
-    """Return {(repo, path): kind} and the queries whose results were truncated."""
-    found: dict[tuple[str, str], str] = {}
-    truncated: list[str] = []
-    for kind, qualifier in SEARCHES:
-        query = f"org:{ORG} {qualifier}"
-        page = 1
-        fetched = 0
-        while True:
-            result = gh.get(
-                "/search/code",
-                {"q": query, "per_page": SEARCH_PAGE_SIZE, "page": page},
-            )
-            items = result.get("items", [])
-            for item in items:
-                key = (item["repository"]["name"], item["path"])
-                found.setdefault(key, kind)
-            fetched += len(items)
-            if len(items) < SEARCH_PAGE_SIZE or fetched >= SEARCH_RESULT_CAP:
-                break
-            page += 1
-        if result.get("total_count", 0) > SEARCH_RESULT_CAP:
-            truncated.append(query)
-    return found, truncated
+def list_org_repos(gh: GitHub) -> list[dict[str, Any]]:
+    repos: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        batch = gh.get(
+            f"/orgs/{ORG}/repos",
+            {"type": "public", "per_page": PAGE_SIZE, "page": page},
+        )
+        repos.extend(batch)
+        if len(batch) < PAGE_SIZE:
+            break
+        page += 1
+    return [repo for repo in repos if not repo.get("fork")]
 
 
-def latest_commit(gh: GitHub, repo: str, path: str) -> tuple[str | None, str | None]:
+def artifacts_in_tree(entries: Iterable[dict[str, Any]]) -> list[tuple[str, str]]:
+    """Return (path, kind) for every artifact file in a recursive git tree."""
+    found: list[tuple[str, str]] = []
+    for entry in entries:
+        if entry.get("type") != "blob":
+            continue
+        path = str(entry["path"])
+        parts = path.split("/")
+        if any(part in SKIPPED_DIR_NAMES for part in parts[:-1]):
+            continue
+        kind = ARTIFACT_KINDS.get(parts[-1])
+        if kind is not None:
+            found.append((path, kind))
+    return sorted(found)
+
+
+def latest_commit(
+    gh: GitHub, repo: str, branch: str, path: str
+) -> tuple[str | None, str | None]:
     commits = gh.get(
         f"/repos/{ORG}/{repo}/commits",
-        {"path": path, "per_page": 1},
+        {"sha": branch, "path": path, "per_page": 1},
     )
     if not commits:
         return None, None
@@ -154,8 +159,11 @@ def latest_commit(gh: GitHub, repo: str, path: str) -> tuple[str | None, str | N
     return head["sha"], head["commit"]["committer"]["date"]
 
 
-def read_text_file(gh: GitHub, repo: str, path: str) -> str | None:
-    content = gh.get(f"/repos/{ORG}/{repo}/contents/{urllib.parse.quote(path)}")
+def read_text_file(gh: GitHub, repo: str, branch: str, path: str) -> str | None:
+    content = gh.get(
+        f"/repos/{ORG}/{repo}/contents/{urllib.parse.quote(path)}",
+        {"ref": branch},
+    )
     if not content or content.get("encoding") != "base64":
         return None
     return base64.b64decode(content["content"]).decode("utf-8", errors="replace")
@@ -216,13 +224,14 @@ def classify(
 def build_artifact(
     gh: GitHub,
     repo: str,
+    branch: str,
     path: str,
     kind: str,
     manifest_texts: list[str],
     now: dt.datetime,
 ) -> Artifact:
-    sha, date = latest_commit(gh, repo, path)
-    text = read_text_file(gh, repo, path) or ""
+    sha, date = latest_commit(gh, repo, branch, path)
+    text = read_text_file(gh, repo, branch, path) or ""
     try:
         metadata = parse_manifest_metadata(kind, path, text)
     except Exception:
@@ -247,7 +256,10 @@ def build_artifact(
 
 
 def render_markdown(
-    artifacts: list[Artifact], generated_at: str, truncated: list[str]
+    artifacts: list[Artifact],
+    generated_at: str,
+    scanned_repos: int,
+    truncated_trees: list[str],
 ) -> str:
     unreviewed = sum(1 for item in artifacts if item.unreviewed)
     stale = sum(1 for item in artifacts if item.stale)
@@ -256,14 +268,15 @@ def render_markdown(
         "",
         f"Generated {generated_at} for `{ORG}`.",
         "",
+        f"- Repositories scanned: {scanned_repos}",
         f"- Artifacts: {len(artifacts)}",
         f"- Unreviewed (not listed in apm.yml or apm-policy.yml): {unreviewed}",
         f"- Stale (no commit in {STALE_AFTER_DAYS} days or more): {stale}",
     ]
-    if truncated:
+    if truncated_trees:
         lines.append(
-            "- Warning: search results were truncated for: "
-            + ", ".join(f"`{query}`" for query in truncated)
+            "- Warning: file trees were too large to list fully for: "
+            + ", ".join(f"`{repo}`" for repo in truncated_trees)
         )
     lines += [
         "",
@@ -295,7 +308,6 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="APM manifest to check for listings (repeatable)",
     )
-    parser.add_argument("--this-repo", default=THIS_REPO)
     args = parser.parse_args(argv)
 
     token = os.environ.get("GITHUB_TOKEN", "")
@@ -310,18 +322,30 @@ def main(argv: list[str] | None = None) -> int:
 
     gh = GitHub(token)
     now = dt.datetime.now(dt.UTC)
-    found, truncated = search_artifacts(gh)
+    repos = list_org_repos(gh)
 
     artifacts: list[Artifact] = []
-    for (repo, path), kind in sorted(found.items()):
-        artifacts.append(build_artifact(gh, repo, path, kind, manifest_texts, now))
+    truncated_trees: list[str] = []
+    for repo_info in repos:
+        repo = str(repo_info["name"])
+        branch = str(repo_info["default_branch"])
+        tree = gh.get(f"/repos/{ORG}/{repo}/git/trees/{branch}", {"recursive": 1})
+        if tree is None:
+            continue
+        if tree.get("truncated"):
+            truncated_trees.append(repo)
+        for path, kind in artifacts_in_tree(tree.get("tree", [])):
+            artifacts.append(
+                build_artifact(gh, repo, branch, path, kind, manifest_texts, now)
+            )
 
     generated_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog = {
         "generated_at": generated_at,
         "organization": ORG,
         "stale_after_days": STALE_AFTER_DAYS,
-        "truncated_queries": truncated,
+        "scanned_repositories": len(repos),
+        "truncated_trees": truncated_trees,
         "artifacts": [asdict(item) for item in artifacts],
     }
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -329,13 +353,14 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(catalog, indent=2) + "\n", encoding="utf-8"
     )
     (args.out_dir / "inventory.md").write_text(
-        render_markdown(artifacts, generated_at, truncated), encoding="utf-8"
+        render_markdown(artifacts, generated_at, len(repos), truncated_trees),
+        encoding="utf-8",
     )
     unreviewed = sum(1 for item in artifacts if item.unreviewed)
     stale = sum(1 for item in artifacts if item.stale)
     print(
-        f"Inventoried {len(artifacts)} artifact(s): "
-        f"{unreviewed} unreviewed, {stale} stale."
+        f"Scanned {len(repos)} repositor(ies); inventoried {len(artifacts)} "
+        f"artifact(s): {unreviewed} unreviewed, {stale} stale."
     )
     return 0
 
