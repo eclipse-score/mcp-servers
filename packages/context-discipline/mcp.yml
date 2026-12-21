@@ -184,7 +184,7 @@ tools:
           type: array
           items:
             type: string
-          description: Repository paths the task touches, such as score/os or score/result/error.h, together with any symbol names. Include module or directory paths: structural attention follows graph locality, and symbol names alone contribute no structural signal because the code graph has no edge from a symbol to the module whose error domain it uses.
+          description: "Repository paths the task touches, such as score/os or score/result/error.h, together with any symbol names. Include module or directory paths: structural attention follows graph locality, and symbol names alone contribute no structural signal because the code graph has no edge from a symbol to the module whose error domain it uses."
       required:
         - task_text
         - current_nodes
