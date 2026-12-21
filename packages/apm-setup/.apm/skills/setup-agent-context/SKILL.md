@@ -1,6 +1,9 @@
 ---
 name: setup-agent-context
 description: Initialize local graph and working-memory state for APM packages
+version: 0.2.8
+owner: eclipse-score/mcp-servers
+last_reviewed: 2026-12-21
 ---
 
 <!--

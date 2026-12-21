@@ -19,7 +19,7 @@ transport: stdio
 tools:
   - name: setup_graphify
     description: Prepare a prebuilt repository graph with local fallback or explicit refresh
-    input_schema:
+    inputSchema:
       type: object
       properties:
         repo_path:
@@ -35,7 +35,7 @@ tools:
       required: []
   - name: setup_context_discipline
     description: Create repository-keyed working-memory storage in user state
-    input_schema:
+    inputSchema:
       type: object
       properties:
         repo_path:
@@ -44,7 +44,7 @@ tools:
       required: []
   - name: verify_setup
     description: Check graphify and local working-memory setup status
-    input_schema:
+    inputSchema:
       type: object
       properties:
         repo_path:

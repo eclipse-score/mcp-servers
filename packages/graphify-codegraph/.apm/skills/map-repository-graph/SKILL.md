@@ -1,6 +1,9 @@
 ---
 name: map-repository-graph
 description: Skill for querying and exploring repository structure as a knowledge graph
+version: 0.2.8
+owner: eclipse-score/mcp-servers
+last_reviewed: 2026-12-21
 ---
 
 <!--

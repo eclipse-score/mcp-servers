@@ -1,6 +1,9 @@
 ---
 name: maintain-working-memory
 description: Use context-discipline MCP tools to track goals, assumptions, and decisions during agentic sessions
+version: 0.2.8
+owner: eclipse-score/mcp-servers
+last_reviewed: 2026-12-21
 ---
 
 <!--

@@ -18,7 +18,7 @@ entry_point: serve
 tools:
   - name: record_implementation_evidence
     description: Link a task to requirement IDs, source files, and real test results.
-    input_schema:
+    inputSchema:
       type: object
       properties:
         issue_id: {type: string}
@@ -32,7 +32,7 @@ tools:
       required: [issue_id, task_id, requirement_ids, source_files, tests, status, summary]
   - name: assess_implementation_progress
     description: Report task completion percentage, source-file links, need links, and test evidence.
-    input_schema:
+    inputSchema:
       type: object
       properties:
         issue_id: {type: string}
@@ -40,7 +40,7 @@ tools:
       required: [issue_id]
   - name: write_progress_report
     description: Write an RST progress report with a task table and linked requirement IDs.
-    input_schema:
+    inputSchema:
       type: object
       properties:
         issue_id: {type: string}
@@ -49,7 +49,7 @@ tools:
       required: [issue_id, report_path]
   - name: assess_sdlc_issue
     description: Assess SDLC drafts for missing analysis, evidence, plans, and tasks.
-    input_schema:
+    inputSchema:
       type: object
       properties:
         issue_id:
@@ -60,7 +60,7 @@ tools:
       required: [issue_id]
   - name: bootstrap_sdlc_issue
     description: Create a complete review-marked SDLC draft from one requirement.
-    input_schema:
+    inputSchema:
       type: object
       properties:
         issue_id:
@@ -75,7 +75,7 @@ tools:
       required: [issue_id, title, requirement]
   - name: write_stage_artifact
     description: Write a numbered requirement, specification, architecture, plan, or task artifact.
-    input_schema:
+    inputSchema:
       type: object
       properties:
         issue_id:
@@ -94,7 +94,7 @@ tools:
       required: [issue_id, artifact_type, title, content]
   - name: record_loopback
     description: Record a discovered specification gap and mark its artifact for review.
-    input_schema:
+    inputSchema:
       type: object
       properties:
         issue_id:
@@ -111,7 +111,7 @@ tools:
       required: [issue_id, trigger, stage_returned_to, affected_artifact]
   - name: check_stage_completeness
     description: Check whether an issue has the prerequisite artifacts for an SDLC stage.
-    input_schema:
+    inputSchema:
       type: object
       properties:
         issue_id:

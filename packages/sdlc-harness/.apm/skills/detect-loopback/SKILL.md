@@ -1,3 +1,11 @@
+---
+name: detect-loopback
+description: Record a discovered specification gap with record_loopback when implementation disproves an assumption
+version: 0.2.8
+owner: eclipse-score/mcp-servers
+last_reviewed: 2026-12-21
+---
+
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright (c) 2026 Contributors to the Eclipse Foundation -->
 
