@@ -15,6 +15,8 @@ name: Cleanup Old Package Versions
 
 on:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   packages: write
@@ -37,4 +39,41 @@ jobs:
           package-name: 'mcp-servers/agent-context'
           package-type: 'container'
           min-versions-to-keep: 3
+          delete-only-pre-release-versions: false
+
+  graph-targets:
+    name: Select graph packages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select modules
+        id: select
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/eclipse-score/reference_integration/main/known_good.json" -o modules.json
+          echo "matrix=$(python scripts/graph_targets.py modules.json)" >> "$GITHUB_OUTPUT"
+
+  prune-graphs:
+    name: Prune graphs ${{ matrix.name }}
+    needs: graph-targets
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.graph-targets.outputs.matrix) }}
+    steps:
+      # Consumers try the graph for their merge-base commit, then fall back to
+      # main. Keeping only the newest version serves the current main, and any
+      # older merge-base falls back to it.
+      - name: Delete old graph versions
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: 'mcp-servers/graphs/${{ matrix.name }}'
+          package-type: 'container'
+          min-versions-to-keep: 1
           delete-only-pre-release-versions: false
