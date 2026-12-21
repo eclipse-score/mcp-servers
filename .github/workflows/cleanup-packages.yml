@@ -67,13 +67,13 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.graph-targets.outputs.matrix) }}
     steps:
-      # Each nightly graph is tagged with its commit SHA, and consumers look up
-      # the merge-base commit, so keep the newest versions rather than only the
-      # untagged ones.
+      # Consumers try the graph for their merge-base commit, then fall back to
+      # main. Keeping only the newest version serves the current main, and any
+      # older merge-base falls back to it.
       - name: Delete old graph versions
         uses: actions/delete-package-versions@v5
         with:
           package-name: 'mcp-servers/graphs/${{ matrix.name }}'
           package-type: 'container'
-          min-versions-to-keep: 30
+          min-versions-to-keep: 1
           delete-only-pre-release-versions: false
