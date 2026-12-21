@@ -41,7 +41,7 @@ testpaths = [
   "packages/metamodel-flow/tests",
   "packages/sdlc-harness/tests",
 ]
-pythonpath = ["scripts/ai_inventory"]
+pythonpath = ["scripts", "scripts/ai_inventory"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
