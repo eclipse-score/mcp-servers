@@ -2,7 +2,7 @@
 name: maintain-working-memory
 description: Use context-discipline MCP tools to track goals, assumptions, and decisions during agentic sessions
 version: 0.2.8
-owner: ["Frank Scholter Peres(MBTI)", "Frank Scholter Peres"]
+owner: ["Frank Scholter Peres", "odra"]
 last_reviewed: 2026-12-21
 ---
 

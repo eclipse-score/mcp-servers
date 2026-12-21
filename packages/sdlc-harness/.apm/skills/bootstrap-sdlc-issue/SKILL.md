@@ -2,7 +2,7 @@
 name: bootstrap-sdlc-issue
 description: Create a complete SDLC draft from a single requirement using the sdlc-harness bootstrap tool
 version: 0.2.8
-owner: ["Frank Scholter Peres(MBTI)", "Frank Scholter Peres", "Aryan Singh (LTTS)"]
+owner: ["Frank Scholter Peres", "odra"]
 last_reviewed: 2026-12-21
 ---
 
