@@ -186,10 +186,11 @@ def test_release_plan_first_release(tmp_path: Path) -> None:
     assert prepare_release.release_plan(source, tmp_path) == {
         "version": "0.2.3",
         "sha": "",
+        "skip": False,
     }
 
 
-def test_release_plan_retry_and_next_merge(tmp_path: Path) -> None:
+def test_release_plan_retry_and_unchanged_merge(tmp_path: Path) -> None:
     git(tmp_path, "init", "-q")
     write_repo(tmp_path, "0.2.3", "@v0.2.1")
     source = commit_all(tmp_path, "merged code and docs")
@@ -199,33 +200,37 @@ def test_release_plan_retry_and_next_merge(tmp_path: Path) -> None:
     assert prepare_release.release_plan(source, tmp_path) == {
         "version": "0.2.3",
         "sha": release,
+        "skip": False,
     }
     git(tmp_path, "switch", "--detach", source)
     (tmp_path / "needs.json").write_text('{"changed": true}\n', encoding="utf-8")
     next_source = commit_all(tmp_path, "new docs-as-code graph")
     assert prepare_release.release_plan(next_source, tmp_path) == {
-        "version": "0.2.4",
+        "version": "0.2.3",
         "sha": "",
+        "skip": True,
     }
-    prepare_release.prepare("0.2.4", next_source, tmp_path)
-    commit_all(tmp_path, f"release\n\nRelease-Source: {next_source}")
-    assert check_pins.check_release(tmp_path) == []
 
 
 @pytest.mark.parametrize(
-    ("requested", "expected"), [("0.2.3", "0.2.11"), ("1.0.0", "1.0.0")]
+    ("version", "tags", "skip"),
+    [
+        ("0.2.3", ["v0.2.9", "v0.2.10", "unrelated", "v1.0.0-rc.1"], False),
+        ("0.2.10", ["v0.2.9", "v0.2.10"], True),
+    ],
 )
-def test_release_plan_uses_highest_numeric_tag(
-    tmp_path: Path, requested: str, expected: str
+def test_release_plan_skips_version_that_is_already_tagged(
+    tmp_path: Path, version: str, tags: list[str], skip: bool
 ) -> None:
     git(tmp_path, "init", "-q")
-    write_repo(tmp_path, requested, "@v0.2.1")
+    write_repo(tmp_path, version, "@v0.2.1")
     source = commit_all(tmp_path, "source")
-    for tag in ("v0.2.9", "v0.2.10", "unrelated", "v1.0.0-rc.1"):
+    for tag in tags:
         git(tmp_path, "tag", "--no-sign", tag)
     assert prepare_release.release_plan(source, tmp_path) == {
-        "version": expected,
+        "version": version,
         "sha": "",
+        "skip": skip,
     }
 
 
@@ -273,10 +278,21 @@ def test_release_workflow_uses_one_verified_revision() -> None:
     assert '--ref "v${VERSION}"' in smoke["run"]
     assert "check_remote_mcp.py" in smoke["run"]
     assert "re.sub" not in smoke["run"]
-    assert jobs["features"]["steps"][0]["with"]["ref"] == (
-        "${{ needs.release.outputs.sha }}"
+    assert "features" not in jobs
+    assert jobs["publish"]["needs"] == "release"
+    assert jobs["publish"]["if"] == "needs.release.outputs.skip != 'true'"
+
+
+def test_features_publish_on_feature_changes_only() -> None:
+    workflow = YAML(typ="safe").load(
+        (SCRIPTS.parent / ".github/workflows/features.yml").read_text()
     )
-    assert jobs["publish"]["needs"] == ["release", "features"]
+    trigger = workflow.get("on", workflow.get(True))
+    assert trigger["push"]["paths"] == [
+        "features/**",
+        ".github/workflows/features.yml",
+    ]
+    assert "workflow_dispatch" in trigger
 
 
 @pytest.mark.parametrize(

@@ -47,23 +47,21 @@ def release_plan(commit: str, root: Path = ROOT) -> dict[str, str]:
     version = current_version(root)
     if not SEMVER_RE.fullmatch(version):
         raise SystemExit(f"version must be MAJOR.MINOR.PATCH, got {version!r}")
-    versions: list[tuple[int, ...]] = []
-    for tag in git(root, "tag", "--list", "v*").splitlines():
+    tags = git(root, "tag", "--list", "v*").splitlines()
+    for tag in tags:
         if not SEMVER_RE.fullmatch(tag[1:]):
             continue
-        versions.append(tuple(map(int, tag[1:].split("."))))
         parents = git(root, "show", "-s", "--format=%P", f"{tag}^{{commit}}")
         message = git(root, "show", "-s", "--format=%B", f"{tag}^{{commit}}")
         if parents == commit and f"Release-Source: {commit}" in message.splitlines():
             return {
                 "version": tag[1:],
                 "sha": git(root, "rev-parse", f"{tag}^{{commit}}"),
+                "skip": False,
             }
-    requested = tuple(map(int, version.split(".")))
-    if versions and requested <= max(versions):
-        major, minor, patch = max(versions)
-        version = f"{major}.{minor}.{patch + 1}"
-    return {"version": version, "sha": ""}
+    # A version is released only when someone sets it in apm.yml. Merges that
+    # leave the version unchanged do not produce a new tag.
+    return {"version": version, "sha": "", "skip": f"v{version}" in tags}
 
 
 def package_dirs(root: Path) -> list[Path]:

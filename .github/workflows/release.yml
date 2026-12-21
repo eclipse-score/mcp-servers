@@ -35,6 +35,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       sha: ${{ steps.tag.outputs.sha }}
+      skip: ${{ steps.version.outputs.skip }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,9 +48,12 @@ jobs:
           plan="$(python3 scripts/prepare_release.py --plan)"
           echo "version=$(jq -r '.version' <<< "$plan")" >> "$GITHUB_OUTPUT"
           echo "sha=$(jq -r '.sha' <<< "$plan")" >> "$GITHUB_OUTPUT"
+          echo "skip=$(jq -r '.skip' <<< "$plan")" >> "$GITHUB_OUTPUT"
       - name: Install uv
+        if: steps.version.outputs.skip != 'true'
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Prepare release metadata
+        if: steps.version.outputs.skip != 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           RELEASE_SHA: ${{ steps.version.outputs.sha }}
@@ -60,12 +64,13 @@ jobs:
             python3 scripts/prepare_release.py "$VERSION"
           fi
       - name: Test
+        if: steps.version.outputs.skip != 'true'
         run: |
           uv lock
           uv sync --locked
           uv run --locked pytest
       - name: Create tag-only metadata commit
-        if: steps.version.outputs.sha == ''
+        if: steps.version.outputs.skip != 'true' && steps.version.outputs.sha == ''
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -74,8 +79,10 @@ jobs:
           git add -u
           git commit --allow-empty -m "chore(release): v${VERSION}" -m "Release-Source: ${GITHUB_SHA}"
       - name: Check exact release pins
+        if: steps.version.outputs.skip != 'true'
         run: uv run python scripts/check_pins.py --release
       - name: Push release tag only
+        if: steps.version.outputs.skip != 'true'
         id: tag
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -87,6 +94,7 @@ jobs:
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Smoke-test shipped MCP pins
+        if: steps.version.outputs.skip != 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -99,32 +107,13 @@ jobs:
             --target vscode --trust-transitive-mcp
           apm install sdlc-harness@eclipse-score-apm-marketplace \
             --target vscode --trust-transitive-mcp
-          uv tool install 'graphifyy[mcp]==0.9.97'
+          uv tool install 'graphifyy[mcp]==0.9.124'
           python3 "$GITHUB_WORKSPACE/scripts/check_remote_mcp.py"
-
-  features:
-    name: Publish devcontainer features
-    needs: release
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.release.outputs.sha }}
-      - name: Publish features to GHCR
-        uses: devcontainers/action@bef2cf2d1a019b00b45e184f83035e01bd1972f3 # v1.4.4
-        with:
-          publish-features: "true"
-          base-path-to-features: ./features/src
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publish:
     name: Publish GitHub release
-    needs: [release, features]
+    needs: release
+    if: needs.release.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

@@ -154,7 +154,7 @@ if graph:
 
 **Q: Command not found: graphify**
 ```bash
-uv tool install 'graphifyy[mcp]==0.9.97'
+uv tool install 'graphifyy[mcp]==0.9.124'
 # Verify: which graphify
 ```
 
