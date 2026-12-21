@@ -32,6 +32,7 @@ import base64
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -54,6 +55,7 @@ THIS_REPO = "mcp-servers"
 MANIFEST_FILES = ("apm.yml", "apm-policy.yml")
 ARTIFACT_KINDS = {"SKILL.md": "skill", "mcp.yml": "mcp", "mcp.json": "mcp"}
 SKIPPED_DIR_NAMES = {"evals", "node_modules", ".git"}
+RELEASE_TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 
 
 @dataclass
@@ -72,6 +74,8 @@ class Artifact:
     version: str | None = None
     owner: list[str] = field(default_factory=list)
     last_reviewed: str | None = None
+    release_tag: str | None = None
+    release_commit_sha: str | None = None
 
 
 class GitHub:
@@ -161,6 +165,37 @@ def latest_commit(
         return None, None
     head = commits[0]
     return head["sha"], head["commit"]["committer"]["date"]
+
+
+def fetch_tags(gh: GitHub, repo: str) -> list[dict[str, Any]]:
+    tags: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        batch = gh.get(
+            f"/repos/{ORG}/{repo}/tags",
+            {"per_page": PAGE_SIZE, "page": page},
+        )
+        if not batch:
+            break
+        tags.extend(batch)
+        if len(batch) < PAGE_SIZE:
+            break
+        page += 1
+    return tags
+
+
+def latest_release_tag(tags: Iterable[dict[str, Any]]) -> dict[str, Any] | None:
+    """Return the highest vX.Y.Z tag. Pre-releases and other names are ignored."""
+    best: dict[str, Any] | None = None
+    best_key: tuple[int, int, int] | None = None
+    for tag in tags:
+        match = RELEASE_TAG_RE.match(str(tag.get("name", "")))
+        if match is None:
+            continue
+        key = (int(match[1]), int(match[2]), int(match[3]))
+        if best_key is None or key > best_key:
+            best, best_key = tag, key
+    return best
 
 
 def read_text_file(gh: GitHub, repo: str, branch: str, path: str) -> str | None:
@@ -333,17 +368,18 @@ def render_markdown(
         )
     lines += [
         "",
-        "| Kind | Repository | Path | Name | Version | Owner | Last commit "
-        "| Listed | Unreviewed | Stale |",
-        "| ---- | ---------- | ---- | ---- | ------- | ----- | ----------- "
-        "| ------ | ---------- | ----- |",
+        "| Kind | Repository | Path | Name | Version | Release | Owner "
+        "| Last commit | Listed | Unreviewed | Stale |",
+        "| ---- | ---------- | ---- | ---- | ------- | ------- | ----- "
+        "| ----------- | ------ | ---------- | ----- |",
     ]
     for item in artifacts:
         last = (item.last_commit_date or "unknown")[:10]
         owners = ", ".join(item.owner) or "-"
         lines.append(
             f"| {item.kind} | {item.repo} | `{item.path}` | {item.name} "
-            f"| {item.version or '-'} | {owners} | {last} | "
+            f"| {item.version or '-'} | {item.release_tag or 'none'} "
+            f"| {owners} | {last} | "
             f"{_mark(item.listed)} | {_mark(item.unreviewed)} | {_mark(item.stale)} |"
         )
     flagged = [item for item in artifacts if item.warnings]
@@ -398,10 +434,16 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if tree.get("truncated"):
             truncated_trees.append(repo)
-        for path, kind in artifacts_in_tree(tree.get("tree", [])):
-            artifacts.append(
-                build_artifact(gh, repo, branch, path, kind, manifest_texts, now)
-            )
+        found = artifacts_in_tree(tree.get("tree", []))
+        if not found:
+            continue
+        release = latest_release_tag(fetch_tags(gh, repo))
+        for path, kind in found:
+            artifact = build_artifact(gh, repo, branch, path, kind, manifest_texts, now)
+            if release is not None:
+                artifact.release_tag = str(release["name"])
+                artifact.release_commit_sha = str(release["commit"]["sha"])
+            artifacts.append(artifact)
 
     catalog = {
         "organization": ORG,

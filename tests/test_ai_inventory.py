@@ -126,9 +126,8 @@ def test_markdown_summary_counts_and_truncation_warning() -> None:
         "Warning: file trees were too large to list fully for: `big-repo`" in markdown
     )
     assert (
-        "| skill | other-repo | `SKILL.md` | demo | - | - "
-        "| 2026-05-20 | no | yes | no |"
-        in markdown
+        "| skill | other-repo | `SKILL.md` | demo | - | none | - "
+        "| 2026-05-20 | no | yes | no |" in markdown
     )
 
 
@@ -154,6 +153,34 @@ def build(text: str | None, path: str, kind: str) -> inventory.Artifact:
     return inventory.build_artifact(
         FakeGitHub(text), "other-repo", "main", path, kind, [], NOW
     )
+
+
+def test_latest_release_tag_picks_highest_semver() -> None:
+    tags = [
+        {"name": "v0.2.8", "commit": {"sha": "a" * 40}},
+        {"name": "v0.10.0", "commit": {"sha": "b" * 40}},
+        {"name": "v0.9.9", "commit": {"sha": "c" * 40}},
+    ]
+    release = inventory.latest_release_tag(tags)
+    assert release is not None
+    assert release["name"] == "v0.10.0"
+
+
+def test_latest_release_tag_ignores_prereleases_and_other_names() -> None:
+    tags = [
+        {"name": "v1.0.0-rc1", "commit": {"sha": "a" * 40}},
+        {"name": "on-pr/v0.0.0", "commit": {"sha": "b" * 40}},
+        {"name": "v0.1", "commit": {"sha": "c" * 40}},
+        {"name": "v0.2.8", "commit": {"sha": "d" * 40}},
+    ]
+    release = inventory.latest_release_tag(tags)
+    assert release is not None
+    assert release["name"] == "v0.2.8"
+
+
+def test_latest_release_tag_is_none_without_release_tags() -> None:
+    assert inventory.latest_release_tag([{"name": "nightly"}]) is None
+    assert inventory.latest_release_tag([]) is None
 
 
 def test_skill_owners_and_version_are_recorded() -> None:
