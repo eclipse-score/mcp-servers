@@ -11,6 +11,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
+import base64
 import datetime as dt
 from pathlib import Path
 
@@ -130,6 +131,79 @@ def test_markdown_summary_counts_and_truncation_warning() -> None:
         "| skill | other-repo | `SKILL.md` | demo | 2026-05-20 | no | yes | no |"
         in markdown
     )
+
+
+class FakeGitHub:
+    def __init__(self, text: str | None) -> None:
+        self.text = text
+
+    def get(self, path: str, params=None):
+        if "/commits" in path:
+            return [
+                {
+                    "sha": "a" * 40,
+                    "commit": {"committer": {"date": "2026-05-01T00:00:00Z"}},
+                }
+            ]
+        if self.text is None:
+            return None
+        encoded = base64.b64encode(self.text.encode("utf-8")).decode("ascii")
+        return {"encoding": "base64", "content": encoded}
+
+
+def build(text: str | None, path: str, kind: str) -> inventory.Artifact:
+    return inventory.build_artifact(
+        FakeGitHub(text), "other-repo", "main", path, kind, [], NOW
+    )
+
+
+def test_clean_skill_has_no_warnings() -> None:
+    text = "---\nname: demo\ndescription: Use it.\n---\nBody.\n"
+    artifact = build(text, "demo/SKILL.md", "skill")
+    assert artifact.name == "demo"
+    assert artifact.warnings == []
+
+
+def test_skill_without_frontmatter_is_flagged() -> None:
+    artifact = build("# Title\n", "demo/SKILL.md", "skill")
+    assert artifact.name == "demo"
+    assert "no 'name' in metadata; using the folder or repository name" in (
+        artifact.warnings
+    )
+    assert "no 'description' in metadata" in artifact.warnings
+
+
+def test_unparseable_manifest_is_flagged_not_silent() -> None:
+    artifact = build("name: [unclosed\n", "mcp.yml", "mcp")
+    assert artifact.name == "other-repo"
+    assert any(
+        warning.startswith("metadata did not parse") for warning in artifact.warnings
+    )
+
+
+def test_unreadable_file_is_flagged() -> None:
+    artifact = build(None, "mcp.json", "mcp")
+    assert "file content could not be read" in artifact.warnings
+
+
+def test_markdown_lists_warnings_section() -> None:
+    artifact = inventory.Artifact(
+        kind="mcp",
+        repo="other-repo",
+        path="mcp.yml",
+        name="other-repo",
+        description="",
+        last_commit_sha=None,
+        last_commit_date=None,
+        listed=False,
+        unreviewed=True,
+        stale=True,
+        warnings=["metadata did not parse: boom"],
+    )
+    markdown = inventory.render_markdown([artifact], "2026-06-01T00:00:00Z", 1, [])
+    assert "- Artifacts with warnings: 1" in markdown
+    assert "## Warnings" in markdown
+    assert "other-repo `mcp.yml`: metadata did not parse: boom" in markdown
 
 
 def test_main_requires_token(monkeypatch, tmp_path: Path, capsys) -> None:

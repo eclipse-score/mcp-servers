@@ -38,7 +38,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Iterable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -68,6 +68,7 @@ class Artifact:
     listed: bool
     unreviewed: bool
     stale: bool
+    warnings: list[str] = field(default_factory=list)
 
 
 class GitHub:
@@ -231,11 +232,21 @@ def build_artifact(
     now: dt.datetime,
 ) -> Artifact:
     sha, date = latest_commit(gh, repo, branch, path)
-    text = read_text_file(gh, repo, branch, path) or ""
+    text = read_text_file(gh, repo, branch, path)
+    warnings: list[str] = []
+    if text is None:
+        warnings.append("file content could not be read")
+        text = ""
     try:
         metadata = parse_manifest_metadata(kind, path, text)
-    except Exception:
+    except Exception as error:
         metadata = {}
+        detail = " ".join(str(error).split())
+        warnings.append(f"metadata did not parse: {detail}")
+    if not metadata.get("name"):
+        warnings.append("no 'name' in metadata; using the folder or repository name")
+    if not metadata.get("description"):
+        warnings.append("no 'description' in metadata")
     default_name = Path(path).parent.name if kind == "skill" else repo
     name = str(metadata.get("name") or default_name)
     description = str(metadata.get("description") or "")
@@ -252,6 +263,7 @@ def build_artifact(
         listed=listed,
         unreviewed=unreviewed,
         stale=stale,
+        warnings=warnings,
     )
 
 
@@ -272,6 +284,7 @@ def render_markdown(
         f"- Artifacts: {len(artifacts)}",
         f"- Unreviewed (not listed in apm.yml or apm-policy.yml): {unreviewed}",
         f"- Stale (no commit in {STALE_AFTER_DAYS} days or more): {stale}",
+        f"- Artifacts with warnings: {_count_with_warnings(artifacts)}",
     ]
     if truncated_trees:
         lines.append(
@@ -291,7 +304,16 @@ def render_markdown(
             f"| {item.kind} | {item.repo} | `{item.path}` | {item.name} | {last} | "
             f"{_mark(item.listed)} | {_mark(item.unreviewed)} | {_mark(item.stale)} |"
         )
+    flagged = [item for item in artifacts if item.warnings]
+    if flagged:
+        lines += ["", "## Warnings", ""]
+        for item in flagged:
+            lines.append(f"- {item.repo} `{item.path}`: " + "; ".join(item.warnings))
     return "\n".join(lines) + "\n"
+
+
+def _count_with_warnings(artifacts: list[Artifact]) -> int:
+    return sum(1 for item in artifacts if item.warnings)
 
 
 def _mark(value: bool) -> str:
@@ -360,7 +382,8 @@ def main(argv: list[str] | None = None) -> int:
     stale = sum(1 for item in artifacts if item.stale)
     print(
         f"Scanned {len(repos)} repositor(ies); inventoried {len(artifacts)} "
-        f"artifact(s): {unreviewed} unreviewed, {stale} stale."
+        f"artifact(s): {unreviewed} unreviewed, {stale} stale, "
+        f"{_count_with_warnings(artifacts)} with warnings."
     )
     return 0
 
