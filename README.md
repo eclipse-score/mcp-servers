@@ -252,7 +252,7 @@ Use the version tag when installing the released marketplace. Versions and pins
 on `main` are development metadata; release metadata lives on the tags.
 Rerunning a workflow for the same merged commit reuses its tag and retries
 publication rather than allocating another version or skipping failed features.
-`python3 scripts/prepare_release.py --plan` prints the planned version as JSON.
+`python3 scripts/prepare_release.py --plan` prints the version from `apm.yml` as JSON. `skip` is `true` when that version already has a tag, so merges that leave the version unchanged do not release.
 
 ## More Information
 
