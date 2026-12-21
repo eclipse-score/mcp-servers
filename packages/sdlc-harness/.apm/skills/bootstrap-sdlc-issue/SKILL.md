@@ -1,3 +1,11 @@
+---
+name: bootstrap-sdlc-issue
+description: Create a complete SDLC draft from a single requirement using the sdlc-harness bootstrap tool
+version: 0.2.20
+owner: ["FScholPer", "odra"]
+last_reviewed: 2026-12-21
+---
+
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright (c) 2026 Contributors to the Eclipse Foundation -->
 
